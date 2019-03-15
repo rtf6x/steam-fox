@@ -17,7 +17,7 @@ MongoClient.connect(settings.db, function (err, db) {
 });
 
 // Minutely cron jobs
-cron.schedule('*/3 * * * *', async () => {
+cron.schedule('*/5 * * * *', async () => {
   if (getMarketRunning) return;
   getMarketRunning = true;
   console.log('Running minutely tasks');
