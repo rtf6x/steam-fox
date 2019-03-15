@@ -60,9 +60,13 @@ async function getMarketPage(page) {
 
 async function updateMarketItem(item) {
   console.log(`[updateMarketItem] [${item.hash_name}]`);
-  let collectionName = 'market-csgo';
+  let collectionName;
   if (item.asset_description.appid === 570) {
     collectionName = 'market-dota';
+  } else if (item.asset_description.appid === 730) {
+    collectionName = 'market-csgo';
+  } else {
+    return;
   }
   const oldItem = await db.collection(collectionName).findOne({ hash_name: item.hasn_name });
   if (!oldItem) {
