@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SteamFox Stats</title>
+  <style>
+    .EXTENDER {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: hidden;
+      overflow-x: hidden;
+    }
+
+    .EXTENDER.scroll-x > div {
+      display: inline-block;
+    }
+
+    .PADDER-CENTER {
+      width: 100%;
+      height: 100%;
+      display: -webkit-box;
+      display: -moz-box;
+      display: -ms-flexbox;
+      display: -webkit-flex;
+      display: flex;
+      -webkit-box-pack: center;
+      -moz-box-pack: center;
+      -ms-flex-pack: center;
+      -webkit-justify-content: center;
+      justify-content: center;
+      -webkit-box-align: center;
+      -moz-box-align: center;
+      -ms-flex-align: center;
+      -webkit-align-items: center;
+      align-items: center;
+    }
+
+    .EXTENDER {
+      background-color: #333333;
+      color: white;
+    }
+
+    .PADDER-CENTER > div {
+      border: dotted 1px white;
+      padding: 10px 20px;
+    }
+
+    .green {
+      color: aquamarine;
+    }
+  </style>
+</head>
+
+<body>
+<div class="EXTENDER">
+  <div class="PADDER-CENTER">
+    <div contentEditable="true">
+      <table cellpadding="0" cellspacing="0" border="0">
+        <tr><td>Total items:</td><td>&nbsp;&nbsp;</td><td><span class="green" id="items">?</span></td></tr>
+        <tr><td>CSGO items:</td><td></td><td><span class="green" id="csgoItems">?</span></td></tr>
+        <tr><td>Dota2 items:</td><td></td><td><span class="green" id="dotaItems">?</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    var xhttp = new XMLHttpRequest();
+    xhttp.onreadystatechange = function() {
+      if (this.readyState === 4 && this.status === 200) {
+        var response = JSON.parse(this.response);
+        document.getElementById("items").innerHTML = response.count;
+        document.getElementById("csgoItems").innerHTML = response.csgoCount;
+        document.getElementById("dotaItems").innerHTML = response.dotaCount;
+      }
+    };
+    xhttp.open("GET", "/api/market/stats", true);
+    xhttp.send();
+  });
+</script>
+</body>
+</html>

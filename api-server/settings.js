@@ -1,0 +1,13 @@
+const fs = require('fs');
+
+let settings = {
+  clientMode: 'serve',
+  port: 8345,
+  db: 'mongodb://steamfox:kRak8vak8BX6fFYw@rootfox.cc:28888/steamfox?w=1&journal=false&fsync=true&safe=true',
+};
+
+if (fs.existsSync(__dirname + '/settings.local.js')) {
+  settings = Object.assign(settings, require(__dirname + '/settings.local.js'));
+}
+
+module.exports = settings;
