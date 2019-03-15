@@ -60,11 +60,15 @@ async function getMarketPage(page) {
 
 async function updateMarketItem(item) {
   console.log(`[updateMarketItem] [${item.hash_name}]`);
-  const oldItem = await db.collection('market').findOne({ hash_name: item.hasn_name });
+  let collectionName = 'market-csgo';
+  if (item.asset_description.appid === 570) {
+    collectionName = 'market-dota';
+  }
+  const oldItem = await db.collection(collectionName).findOne({ hash_name: item.hasn_name });
   if (!oldItem) {
-    await db.collection('market').insertOne(item);
+    await db.collection(collectionName).insertOne(item);
   } else {
-    await db.collection('market').updateOne({ hash_name: item.hasn_name }, { $set: item });
+    await db.collection(collectionName).updateOne({ hash_name: item.hasn_name }, { $set: item });
   }
 }
 

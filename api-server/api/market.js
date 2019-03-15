@@ -1,7 +1,12 @@
 const router = require('express').Router();
 
 router.get('/', function (req, res) {
-  db.collection('market').find().toArray(function (err, market) {
+  const appId = parseInt(req.query.appId) || 730;
+  let collectionName = 'market-csgo';
+  if (appId === 570) {
+    collectionName = 'market-dota';
+  }
+  db.collection(collectionName).find({ 'asset_description.appid': appId }).toArray(function (err, market) {
     if (err) {
       console.error('err:', err);
       res.status(500).json({ error: err });
@@ -12,11 +17,10 @@ router.get('/', function (req, res) {
 });
 
 router.get('/stats', async (req, res) => {
-  const count = await db.collection('market').count();
-  const csgoCount = await db.collection('market').count({ 'asset_description.appid': 730 });
-  const dotaCount = await db.collection('market').count({ 'asset_description.appid': 570 });
+  const csgoCount = await db.collection('market-csgo').count({ 'asset_description.appid': 730 });
+  const dotaCount = await db.collection('market-dota').count({ 'asset_description.appid': 570 });
 
-  res.status(200).json({ count, csgoCount, dotaCount });
+  res.status(200).json({ count: csgoCount + dotaCount, csgoCount, dotaCount });
 });
 
 module.exports = router;
