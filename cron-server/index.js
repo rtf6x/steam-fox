@@ -17,7 +17,7 @@ MongoClient.connect(settings.db, function (err, db) {
 });
 
 // Minutely cron jobs
-cron.schedule('* * * * *', async () => {
+cron.schedule('*/3 * * * *', async () => {
   if (getMarketRunning) return;
   getMarketRunning = true;
   console.log('Running minutely tasks');
@@ -32,7 +32,7 @@ cron.schedule('* * * * *', async () => {
 async function getCSGOMarket() {
   return new Promise(async resolve => {
   try {
-    for (let i = currentCSGOPage; i < currentCSGOPage + 13; i++) {
+    for (let i = currentCSGOPage; i < currentCSGOPage + 10; i++) {
       await getCSGOMarketPage(i);
     }
     resolve();
@@ -46,7 +46,7 @@ async function getCSGOMarket() {
 async function getDotaMarket() {
   return new Promise(async resolve => {
     try {
-      for (let i = currentDotaPage; i < currentDotaPage + 13; i++) {
+      for (let i = currentDotaPage; i < currentDotaPage + 10; i++) {
         await getDotaMarketPage(i);
       }
       resolve();
