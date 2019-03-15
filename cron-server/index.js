@@ -22,31 +22,39 @@ cron.schedule('* * * * *', async () => {
   getMarketRunning = true;
   console.log('Running minutely tasks');
   await Promise.all([
-    getCSGOMarket,
-    getDotaMarket,
+    getCSGOMarket(),
+    getDotaMarket(),
   ]);
   console.log('Running minutely tasks: done.');
   getMarketRunning = false;
 });
 
 async function getCSGOMarket() {
+  return new Promise(async resolve => {
   try {
     for (let i = currentCSGOPage; i < currentCSGOPage + 13; i++) {
       await getCSGOMarketPage(i);
     }
+    resolve();
   } catch (e) {
     console.log(e);
+    resolve();
   }
+  });
 }
 
 async function getDotaMarket() {
-  try {
-    for (let i = currentDotaPage; i < currentDotaPage + 13; i++) {
-      await getDotaMarketPage(i);
+  return new Promise(async resolve => {
+    try {
+      for (let i = currentDotaPage; i < currentDotaPage + 13; i++) {
+        await getDotaMarketPage(i);
+      }
+      resolve();
+    } catch (e) {
+      console.log(e);
+      resolve();
     }
-  } catch (e) {
-    console.log(e);
-  }
+  });
 }
 
 async function getCSGOMarketPage(page) {
