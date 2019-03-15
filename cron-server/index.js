@@ -114,11 +114,11 @@ async function updateMarketItem(item) {
   } else {
     return;
   }
-  const oldItem = await db.collection(collectionName).findOne({ hash_name: item.hasn_name });
+  const oldItem = await db.collection(collectionName).findOne({ hash_name: item.hash_name });
   if (!oldItem) {
     await db.collection(collectionName).insertOne(item);
   } else {
-    await db.collection(collectionName).updateOne({ hash_name: item.hasn_name }, { $set: item });
+    await db.collection(collectionName).updateOne({ hash_name: item.hash_name }, { $set: item });
   }
 }
 
