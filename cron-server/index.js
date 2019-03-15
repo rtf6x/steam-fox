@@ -104,6 +104,7 @@ async function getDotaMarketPage(page) {
 }
 
 async function updateMarketItem(item) {
+  item.updateTime = Date.now();
   console.log(`[updateMarketItem] [${item.hash_name}]`);
   let collectionName;
   if (item.asset_description.appid === 570) {
