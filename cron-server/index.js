@@ -36,7 +36,7 @@ async function getMarket() {
 }
 
 async function getMarketPage(page) {
-  let url = `https://steamcommunity.com/market/search/render/?query=&start=${100 * page}&count=100&norender=1`;
+  let url = `https://steamcommunity.com/market/search/render/?query=&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[fetch] err:', { e });
   });
