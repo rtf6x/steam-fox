@@ -17,10 +17,37 @@ router.get('/', function (req, res) {
 });
 
 router.get('/stats', async (req, res) => {
-  const csgoCount = await db.collection('market-csgo').count({ 'asset_description.appid': 730 });
-  const dotaCount = await db.collection('market-dota').count({ 'asset_description.appid': 570 });
+  const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
+  const results = await Promise.all([
+    db.collection('market-csgo').count({}),
+    db.collection('market-dota').count({}),
+    db.collection('market-csgo').count({ updateTime: { $lt: outdatedTime } }),
+    db.collection('market-dota').count({ updateTime: { $lt: outdatedTime } }),
+    db.collection('market-csgo').count({ updateTime: { $gt: outdatedTime } }),
+    db.collection('market-dota').count({ updateTime: { $gt: outdatedTime } }),
+    db.collection('market-csgo').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
+    db.collection('market-dota').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
+  ]);
+  const csgoCount = results[0];
+  const dotaCount = results[1];
+  const csgoOutdatedCount = results[2];
+  const dotaOutdatedCount = results[3];
+  const csgoUpdatedCount = results[4];
+  const dotaUpdatedCount = results[5];
+  const csgoLastUpdated = results[6].updateTime;
+  const dotaLastUpdated = results[7].updateTime;
 
-  res.status(200).json({ count: csgoCount + dotaCount, csgoCount, dotaCount });
+  res.status(200).json({
+    count: csgoCount + dotaCount,
+    csgoCount,
+    dotaCount,
+    csgoOutdatedCount,
+    dotaOutdatedCount,
+    csgoUpdatedCount,
+    dotaUpdatedCount,
+    csgoLastUpdated,
+    dotaLastUpdated,
+  });
 });
 
 module.exports = router;

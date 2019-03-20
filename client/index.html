@@ -53,6 +53,14 @@
     .green {
       color: aquamarine;
     }
+
+    .red {
+      color: crimson;
+    }
+
+    .blue {
+      color: aqua;
+    }
   </style>
 </head>
 
@@ -62,8 +70,10 @@
     <div contentEditable="true">
       <table cellpadding="0" cellspacing="0" border="0">
         <tr><td>Total items:</td><td>&nbsp;&nbsp;</td><td><span class="green" id="items">?</span></td></tr>
-        <tr><td>CSGO items:</td><td></td><td><span class="green" id="csgoItems">?</span></td></tr>
-        <tr><td>Dota2 items:</td><td></td><td><span class="green" id="dotaItems">?</span></td></tr>
+        <tr><td>CSGO items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="csgoCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="csgoUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="csgoOutdatedCount">?</span></td></tr>
+        <tr><td>Dota2 items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="dotaCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="dotaUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="dotaOutdatedCount">?</span></td></tr>
+        <tr><td>CSGO Last updated:</td><td>&nbsp;&nbsp;</td><td><span class="green" id="csgoLastUpdated">?</span></td></tr>
+        <tr><td>Dota2 Last updated:</td><td>&nbsp;&nbsp;</td><td><span class="green" id="dotaLastUpdated">?</span></td></tr>
       </table>
     </div>
   </div>
@@ -76,8 +86,14 @@
       if (this.readyState === 4 && this.status === 200) {
         var response = JSON.parse(this.response);
         document.getElementById("items").innerHTML = response.count;
-        document.getElementById("csgoItems").innerHTML = response.csgoCount;
-        document.getElementById("dotaItems").innerHTML = response.dotaCount;
+        document.getElementById("csgoCount").innerHTML = response.csgoCount;
+        document.getElementById("dotaCount").innerHTML = response.dotaCount;
+        document.getElementById("csgoOutdatedCount").innerHTML = response.csgoOutdatedCount;
+        document.getElementById("dotaOutdatedCount").innerHTML = response.dotaOutdatedCount;
+        document.getElementById("csgoUpdatedCount").innerHTML = response.csgoUpdatedCount;
+        document.getElementById("dotaUpdatedCount").innerHTML = response.dotaUpdatedCount;
+        document.getElementById("csgoLastUpdated").innerHTML = new Date(response.csgoLastUpdated).toISOString().replace('T', ' in ').substr(0, 22);
+        document.getElementById("dotaLastUpdated").innerHTML = new Date(response.dotaLastUpdated).toISOString().replace('T', ' in ').substr(0, 22);
       }
     };
     xhttp.open("GET", "/api/market/stats", true);

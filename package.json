@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "start": "nodemon api-server",
     "api": "node api-server",
     "cron": "node cron-server"
   },
