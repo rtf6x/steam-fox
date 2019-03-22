@@ -14,11 +14,17 @@ router.get('/', async (req, res) => {
     console.error('[fetch] err:', { e });
   });
 
-  result = await result.json();
-  result.appID = parseInt(appId, 10);
-  result.steamID = steamId;
-  result.itemsCount = (result.assets || []).length;
-  res.status(200).json(result);
+  try {
+    result = await result.json();
+    result.appID = parseInt(appId, 10);
+    result.steamID = steamId;
+    result.itemsCount = (result.assets || []).length;
+    res.status(200).json(result);
+  } catch (e) {
+    res.status(500).json({ status: 'error' });
+    console.error(e);
+    console.error(e.stack);
+  }
 });
 
 module.exports = router;
