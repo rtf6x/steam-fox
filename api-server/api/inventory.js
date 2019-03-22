@@ -16,15 +16,14 @@ router.get('/', async (req, res) => {
 
   try {
     result = await result.json();
-    result.appID = parseInt(appId, 10);
-    result.steamID = steamId;
-    result.itemsCount = (result.assets || []).length;
-    res.status(200).json(result);
   } catch (e) {
-    res.status(500).json({ status: 'error' });
+    result = { status: 'error', message: 'inventory hidden' };
     console.error(e);
-    console.error(e.stack);
   }
+  result.itemsCount = (result.assets || []).length;
+  result.appID = parseInt(appId, 10);
+  result.steamID = steamId;
+  res.status(200).json(result);
 });
 
 module.exports = router;
