@@ -9,6 +9,11 @@ router.get('/', async (req, res) => {
     console.error('[fetch] err:', { e });
   });
 
+  if (!result.assets) {
+    result.assets = [];
+    result.descriptions = [];
+  }
+
   result = await result.json();
   result.appID = parseInt(appId, 10);
   result.steamID = steamId;
