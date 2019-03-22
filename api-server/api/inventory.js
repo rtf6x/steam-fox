@@ -10,7 +10,10 @@ router.get('/', async (req, res) => {
   });
 
   result = await result.json();
-  res.status(200).json({ itemsCount: result.assets.length, result });
+  result.appID = appId;
+  result.steamID = steamId;
+  result.itemsCount = result.assets.length;
+  res.status(200).json(result);
 });
 
 module.exports = router;
