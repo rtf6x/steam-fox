@@ -10,15 +10,13 @@ router.get('/', async (req, res) => {
   const steamId = req.query.steamId || '76561198054035851';
   const appId = req.query.appId || '570';
   const url = `https://steamcommunity.com/inventory/${steamId}/${appId}/2?l=english&count=5000`;
-  const fetchResult = await fetch(url).catch(e => {
+  let result = await fetch(url).catch(e => {
     console.error('[fetch] err:', { e });
   });
 
-  let result = { status: 'error', message: 'inventory hidden' };
-  try {
-    result = await fetchResult.json();
-  } catch (e) {
-    console.error(e);
+  result = await result.json();
+  if (!result) {
+    result = { status: 'error', message: 'inventory hidden' };
   }
   result.itemsCount = (result.assets || []).length;
   result.appID = parseInt(appId, 10);
