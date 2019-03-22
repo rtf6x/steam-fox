@@ -16,6 +16,7 @@ router.get('/', async (req, res) => {
 
   result = await result.json();
   if (!result) {
+    console.log('[SteamFox] Hidden inventory!', steamId);
     result = { status: 'error', message: 'inventory hidden' };
   }
   result.itemsCount = (result.assets || []).length;
