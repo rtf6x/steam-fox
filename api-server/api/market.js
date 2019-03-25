@@ -12,7 +12,7 @@ router.get('/', function (req, res) {
       res.status(500).json({ error: err });
       return err;
     }
-    res.status(200).json({ length: market.length, market });
+    res.status(200).json({ length: market.length, data: market, appId: appId.toString() });
   });
 });
 
