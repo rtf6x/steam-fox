@@ -1,6 +1,11 @@
 const router = require('express').Router();
 
 router.get('/', function (req, res) {
+  const key = req.query.key;
+  if (!key || key !== 'eUaBQTwmd5NaUdKz') {
+    res.status(403).json({ error: 'Unauthorized' });
+    return;
+  }
   const appId = parseInt(req.query.appId) || 730;
   let collectionName = 'market-csgo';
   if (appId === 570) {
