@@ -34,22 +34,24 @@ cron.schedule('*/5 * * * *', async () => {
 
 async function getCSGOMarket() {
   return new Promise(async resolve => {
-  try {
-    for (let i = currentCSGOPage; i < currentCSGOPage + 5; i++) {
-      await getCSGOMarketPage(i);
+    let limit = currentCSGOPage + 5;
+    try {
+      for (let i = currentCSGOPage; i < limit; i++) {
+        await getCSGOMarketPage(i);
+      }
+      resolve();
+    } catch (e) {
+      console.log(e);
+      resolve();
     }
-    resolve();
-  } catch (e) {
-    console.log(e);
-    resolve();
-  }
   });
 }
 
 async function getDotaMarket() {
   return new Promise(async resolve => {
+    let limit = currentDotaPage + 5;
     try {
-      for (let i = currentDotaPage; i < currentDotaPage + 5; i++) {
+      for (let i = currentDotaPage; i < limit; i++) {
         await getDotaMarketPage(i);
       }
       resolve();
