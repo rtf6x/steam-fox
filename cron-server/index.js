@@ -24,7 +24,10 @@ cron.schedule('*/5 * * * *', async () => {
   await Promise.all([
     getCSGOMarket(),
     getDotaMarket(),
-  ]);
+  ]).catch(e => {
+    console.error('[cron][Promise error]', e);
+    getMarketRunning = false;
+  });
   console.log('Running minutely tasks: done.');
   getMarketRunning = false;
 });
