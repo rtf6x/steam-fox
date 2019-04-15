@@ -40,15 +40,15 @@ router.get('/stats', async (req, res) => {
   const csgoCount = results[0];
   const csgoOutdatedCount = results[1];
   const csgoUpdatedCount = results[2];
-  const csgoLastUpdated = results[3].updateTime;
+  const csgoLastUpdated = (results[3] || {}).updateTime;
   const dotaCount = results[4];
   const dotaOutdatedCount = results[5];
   const dotaUpdatedCount = results[6];
-  const dotaLastUpdated = results[7].updateTime;
+  const dotaLastUpdated = (results[7] || {}).updateTime;
   const rustCount = results[8];
   const rustOutdatedCount = results[9];
   const rustUpdatedCount = results[10];
-  const rustLastUpdated = results[11].updateTime;
+  const rustLastUpdated = (results[11] || {}).updateTime;
 
   res.status(200).json({
     count: csgoCount + dotaCount,
