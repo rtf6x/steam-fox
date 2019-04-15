@@ -11,6 +11,9 @@ router.get('/', function (req, res) {
   if (appId === 570) {
     collectionName = 'market-dota';
   }
+  if (appId === 252490) {
+    collectionName = 'market-rust';
+  }
   db.collection(collectionName).find().toArray(function (err, market) {
     if (err) {
       console.error('err:', err);
