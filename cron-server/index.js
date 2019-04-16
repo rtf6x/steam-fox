@@ -65,7 +65,7 @@ async function getDotaMarket() {
 }
 
 async function getRustMarket() {
-  const limit = currentRustPage + 5;
+  const limit = currentRustPage + 1;
   return new Promise(async resolve => {
     try {
       for (let i = currentRustPage; i < limit; i++) {
