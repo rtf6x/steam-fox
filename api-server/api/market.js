@@ -14,6 +14,9 @@ router.get('/', function (req, res) {
   if (appId === 252490) {
     collectionName = 'market-rust';
   }
+  if (appId === 753) {
+    collectionName = 'market-steam';
+  }
   db.collection(collectionName).find().toArray(function (err, market) {
     if (err) {
       console.error('err:', err);
@@ -39,6 +42,10 @@ router.get('/stats', async (req, res) => {
     db.collection('market-rust').count({ updateTime: { $lt: outdatedTime } }),
     db.collection('market-rust').count({ updateTime: { $gt: outdatedTime } }),
     db.collection('market-rust').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
+    db.collection('market-steam').count({}),
+    db.collection('market-steam').count({ updateTime: { $lt: outdatedTime } }),
+    db.collection('market-steam').count({ updateTime: { $gt: outdatedTime } }),
+    db.collection('market-steam').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
   ]);
   const csgoCount = results[0];
   const csgoOutdatedCount = results[1];
@@ -52,6 +59,10 @@ router.get('/stats', async (req, res) => {
   const rustOutdatedCount = results[9];
   const rustUpdatedCount = results[10];
   const rustLastUpdated = (results[11] || {}).updateTime;
+  const steamCount = results[12];
+  const steamOutdatedCount = results[13];
+  const steamUpdatedCount = results[14];
+  const steamLastUpdated = (results[15] || {}).updateTime;
 
   res.status(200).json({
     count: csgoCount + dotaCount,
@@ -67,6 +78,10 @@ router.get('/stats', async (req, res) => {
     rustOutdatedCount,
     rustUpdatedCount,
     rustLastUpdated,
+    steamCount,
+    steamOutdatedCount,
+    steamUpdatedCount,
+    steamLastUpdated,
   });
 });
 

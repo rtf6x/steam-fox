@@ -9,7 +9,8 @@ router.get('/', async (req, res) => {
   }
   const steamId = req.query.steamId || '76561198054035851';
   const appId = req.query.appId || '570';
-  const url = `https://steamcommunity.com/inventory/${steamId}/${appId}/2?l=english&count=5000`;
+  const appendix = appId === '753' ? '6' : '2';
+  const url = `https://steamcommunity.com/inventory/${steamId}/${appId}/${appendix}?l=english&count=5000`;
   let result = await fetch(url).catch(e => {
     console.error('[fetch] err:', { e });
   });

@@ -6,6 +6,7 @@ const MongoClient = require('mongodb').MongoClient;
 let currentCSGOPage = 0;
 let currentDotaPage = 0;
 let currentRustPage = 0;
+let currentSteamPage = 0;
 let getMarketRunning = false;
 
 MongoClient.connect(settings.db, function (err, db) {
@@ -26,6 +27,7 @@ cron.schedule('*/5 * * * *', async () => {
     getCSGOMarket(),
     getDotaMarket(),
     getRustMarket(),
+    getSteamMarket(),
   ]).catch(e => {
     console.error('[cron][Promise error]', e);
     getMarketRunning = false;
@@ -70,6 +72,21 @@ async function getRustMarket() {
     try {
       for (let i = currentRustPage; i < limit; i++) {
         await getRustMarketPage(i);
+      }
+      resolve();
+    } catch (e) {
+      console.log(e);
+      resolve();
+    }
+  });
+}
+
+async function getSteamMarket() {
+  const limit = currentSteamPage + 3;
+  return new Promise(async resolve => {
+    try {
+      for (let i = currentSteamPage; i < limit; i++) {
+        await getSteamMarketPage(i);
       }
       resolve();
     } catch (e) {
@@ -148,6 +165,29 @@ async function getRustMarketPage(page) {
   }));
 }
 
+async function getSteamMarketPage(page) {
+  let url = `https://steamcommunity.com/market/search/render/?query=&appid=753&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
+  const result = await fetch(url).catch(e => {
+    console.error('[getSteamMarketPage] [fetch] err:', { e });
+  });
+  const pageContents = await result.json();
+  if (!pageContents) {
+    console.log(`[getSteamMarketPage] [page: ${page}] [status: ${result.status}] Error!`);
+    throw new Error('Fuck.');
+  }
+  currentSteamPage = page + 1;
+  console.log(`[getSteamMarketPage] [page: ${page}] [status: ${result.status}] [total: ${pageContents.total_count}]`);
+  if (pageContents.total_count / 100 < page) {
+    currentSteamPage = 0;
+  }
+  await Promise.all(pageContents.results.map(item => {
+    return new Promise(async resolve => {
+      await updateMarketItem(item);
+      resolve();
+    });
+  }));
+}
+
 async function updateMarketItem(item) {
   item.updateTime = Date.now();
   console.log(`[updateMarketItem] [${item.hash_name}]`);
@@ -158,6 +198,8 @@ async function updateMarketItem(item) {
     collectionName = 'market-csgo';
   } else if (item.asset_description.appid === 252490) {
     collectionName = 'market-rust';
+  } else if (item.asset_description.appid === 753) {
+    collectionName = 'market-steam';
   } else {
     return;
   }

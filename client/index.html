@@ -73,9 +73,11 @@
         <tr><td>CSGO items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="csgoCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="csgoUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="csgoOutdatedCount">?</span></td></tr>
         <tr><td>Dota2 items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="dotaCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="dotaUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="dotaOutdatedCount">?</span></td></tr>
         <tr><td>RUST items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="rustCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="rustUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="rustOutdatedCount">?</span></td></tr>
+        <tr><td>Steam items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="steamCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="steamUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="steamOutdatedCount">?</span></td></tr>
         <tr><td>CSGO Last updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="csgoLastUpdated">?</span></td></tr>
         <tr><td>Dota2 Last updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="dotaLastUpdated">?</span></td></tr>
         <tr><td>RUST Last updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="rustLastUpdated">?</span></td></tr>
+        <tr><td>Steam Last updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="steamLastUpdated">?</span></td></tr>
       </table>
     </div>
   </div>
@@ -100,6 +102,10 @@
         document.getElementById("rustOutdatedCount").innerHTML = response.rustOutdatedCount;
         document.getElementById("rustUpdatedCount").innerHTML = response.rustUpdatedCount;
         document.getElementById("rustLastUpdated").innerHTML = new Date(response.rustLastUpdated).toISOString().replace('T', ' in ').substr(0, 22);
+        document.getElementById("steamCount").innerHTML = response.steamCount;
+        document.getElementById("steamOutdatedCount").innerHTML = response.steamOutdatedCount;
+        document.getElementById("steamUpdatedCount").innerHTML = response.steamUpdatedCount;
+        document.getElementById("steamLastUpdated").innerHTML = new Date(response.steamLastUpdated).toISOString().replace('T', ' in ').substr(0, 22);
       }
     };
     xhttp.open("GET", "/api/market/stats", true);
