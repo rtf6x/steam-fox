@@ -37,7 +37,8 @@ cron.schedule('*/5 * * * *', async () => {
 });
 
 async function getCSGOMarket() {
-  const limit = currentCSGOPage + 5;
+  // 288 проходов в день, 57600 айтемов по 2 страницы
+  const limit = currentCSGOPage + 2;
   return new Promise(async resolve => {
     try {
       for (let i = currentCSGOPage; i < limit; i++) {
@@ -52,7 +53,8 @@ async function getCSGOMarket() {
 }
 
 async function getDotaMarket() {
-  const limit = currentDotaPage + 5;
+  // 288 проходов в день, 86400 айтемов по 3 страницы
+  const limit = currentDotaPage + 3;
   return new Promise(async resolve => {
     try {
       for (let i = currentDotaPage; i < limit; i++) {
@@ -67,6 +69,7 @@ async function getDotaMarket() {
 }
 
 async function getRustMarket() {
+  // 288 проходов в день, 28800 айтемов по одной странице
   const limit = currentRustPage + 1;
   return new Promise(async resolve => {
     try {
@@ -82,7 +85,8 @@ async function getRustMarket() {
 }
 
 async function getSteamMarket() {
-  const limit = currentSteamPage + 3;
+  // 288 проходов в день, 230400 айтемов по 8 страниц
+  const limit = currentSteamPage + 8;
   return new Promise(async resolve => {
     try {
       for (let i = currentSteamPage; i < limit; i++) {

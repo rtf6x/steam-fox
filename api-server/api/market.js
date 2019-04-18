@@ -65,7 +65,7 @@ router.get('/stats', async (req, res) => {
   const steamLastUpdated = (results[15] || {}).updateTime;
 
   res.status(200).json({
-    count: csgoCount + dotaCount,
+    count: csgoCount + dotaCount + rustCount + steamCount,
     csgoCount,
     csgoOutdatedCount,
     csgoUpdatedCount,
