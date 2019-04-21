@@ -1,6 +1,7 @@
 const router = require('express').Router();
 
 router.get('/', function (req, res) {
+  const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
   const key = req.query.key;
   if (!key || key !== 'eUaBQTwmd5NaUdKz') {
     res.status(403).json({ error: 'Unauthorized' });
@@ -23,7 +24,14 @@ router.get('/', function (req, res) {
       res.status(500).json({ error: err });
       return err;
     }
-    res.status(200).json({ length: market.length, data: market, appId });
+    res.status(200).json({
+      length: market.length, appId, data: market.map(i => {
+        if (i.updateTime < outdatedTime) {
+          i.sell_price = 100;
+        }
+        return i;
+      })
+    });
   });
 });
 
