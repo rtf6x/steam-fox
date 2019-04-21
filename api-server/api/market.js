@@ -26,7 +26,7 @@ router.get('/', function (req, res) {
     }
     res.status(200).json({
       length: market.length, appId, data: market.map(i => {
-        if (i.updateTime < outdatedTime) {
+        if (i.updateTime < outdatedTime || i.sell_listings < 2) {
           i.sell_price = 100;
         }
         return i;
