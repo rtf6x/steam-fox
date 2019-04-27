@@ -145,8 +145,12 @@ async function updatePrice(appId, name) {
   });
   let price = await result.text();
   if (price.indexOf('var line1') === -1) {
-    // console.log('body:', price);
-    console.error(`Cannot find prices for item [${appId}] [${name}] (steam ban)`);
+    console.log('body:', price);
+    console.error(`Cannot find prices for item [${appId}] [${name}]`);
+    await updateMarketItem({
+      hash_name: name,
+      appId,
+    });
     return;
   }
   price = price.substr(price.indexOf('var line1'));
