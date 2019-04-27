@@ -147,10 +147,12 @@ async function updatePrice(appId, name) {
   if (price.indexOf('var line1') === -1) {
     // console.log('body:', price);
     console.error(`Cannot find prices for item [${appId}] [${name}]`);
-    await updateMarketItem({
-      hash_name: name,
-      appId,
-    });
+    if (price.indexOf('There is no price history available') > -1) {
+      await updateMarketItem({
+        hash_name: name,
+        appId,
+      });
+    }
     return;
   }
   price = price.substr(price.indexOf('var line1'));
