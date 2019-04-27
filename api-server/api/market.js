@@ -25,12 +25,15 @@ router.get('/', function (req, res) {
       return err;
     }
     res.status(200).json({
-      length: market.length, appId, data: market.map(i => {
-        if (i.updateTime < outdatedTime || i.sell_listings < 5) {
-          i.sell_price = 1;
-        }
-        return i;
-      })
+      length: market.length,
+      appId,
+      data: market,
+      // data: market.map(i => {
+      //   if (i.updateTime < outdatedTime || i.sell_listings < 5) {
+      //     i.sell_price = 1;
+      //   }
+      //   return i;
+      // })
     });
   });
 });

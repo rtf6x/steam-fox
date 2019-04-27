@@ -16,6 +16,8 @@ MongoClient.connect(settings.db, function (err, db) {
   }
   console.log('Mongodb connection estabilished');
   global.db = db;
+
+  // updateCSGOPrices();
 });
 
 // Minutely cron jobs
@@ -28,6 +30,8 @@ cron.schedule('*/5 * * * *', async () => {
     getDotaMarket(),
     getRustMarket(),
     getSteamMarket(),
+    updateCSGOPrices(),
+    updateDotaPrices(),
   ]).catch(e => {
     console.error('[cron][Promise error]', e);
     getMarketRunning = false;
@@ -86,7 +90,7 @@ async function getRustMarket() {
 
 async function getSteamMarket() {
   // 288 проходов в день, 230400 айтемов по 8 страниц
-  const limit = currentSteamPage + 8;
+  const limit = currentSteamPage + 6;
   return new Promise(async resolve => {
     try {
       for (let i = currentSteamPage; i < limit; i++) {
@@ -98,6 +102,73 @@ async function getSteamMarket() {
       resolve();
     }
   });
+}
+
+async function updateCSGOPrices() {
+  // 288 проходов в день, 57600 айтемов
+  return new Promise(async resolve => {
+    let collectionName = 'market-csgo';
+    const outdatedTime = Date.now() - 3 * 24 * 60 * 60 * 1000;
+    await updatePrices(collectionName, outdatedTime, 1);
+    console.log('[updateCSGOPrices] Done!!!');
+    resolve();
+  });
+}
+
+async function updateDotaPrices() {
+  // 288 проходов в день, 86400 айтемов
+  return new Promise(async resolve => {
+    let collectionName = 'market-dota';
+    const outdatedTime = Date.now() - 3 * 24 * 60 * 60 * 1000;
+    await updatePrices(collectionName, outdatedTime, 3);
+    console.log('[updateDotaPrices] Done!!!');
+    resolve();
+  });
+}
+
+async function updatePrices(collectionName, outdatedTime, limit) {
+  const items = await db.collection(collectionName).find({ updateTime: { $lt: outdatedTime } }).limit(limit).toArray();
+  if (!items) return;
+  for (let i = 0; i < items.length; i++) {
+    await updatePrice(items[i].asset_description.appid, items[i].hash_name);
+  }
+}
+
+async function updatePrice(appId, name) {
+  let url = `https://steamcommunity.com/market/listings/${appId}/${encodeURIComponent(name)}`;
+  const result = await fetch(url, {
+    follow: 5,
+    timeout: 5000,
+    compress: true,
+  }).catch(e => {
+    console.error('[updatePrice] [fetch] err:', { e });
+  });
+  let price = await result.text();
+  if (price.indexOf('var line1') === -1) {
+    // console.log('body:', price);
+    console.error(`Cannot find prices for item [${appId}] [${name}] (steam ban)`);
+    return;
+  }
+  price = price.substr(price.indexOf('var line1'));
+  price = price.substr(0, price.indexOf(';'));
+  price = price.substr(price.indexOf('=') + 1);
+  try {
+    price = JSON.parse(price);
+    price.sort((a, b) => b[1] - a[1]);
+    if (price[0][1]) {
+      console.log(`Updating price for item [${appId}] [${name}]: [${price[0][1]}] [${Math.floor(price[0][1] * 100)}]`);
+      await updateMarketItem({
+        hash_name: name,
+        appId,
+        wish_price: Math.floor(price[0][1] * 100),
+        updatePriceTime: Date.now(),
+      });
+    } else {
+      console.error(`Cannot find prices for item [${appId}] [${name}]`);
+    }
+  } catch (e) {
+    console.error(`Error on parsing prices for item [${appId}] [${name}]`);
+  }
 }
 
 async function getCSGOMarketPage(page) {
@@ -194,23 +265,25 @@ async function getSteamMarketPage(page) {
 
 async function updateMarketItem(item) {
   item.updateTime = Date.now();
-  console.log(`[updateMarketItem] [${item.hash_name}]`);
   let collectionName;
-  if (item.asset_description.appid === 570) {
+  const appId = item.asset_description ? item.asset_description.appid : item.appId;
+  if (appId === 570) {
     collectionName = 'market-dota';
-  } else if (item.asset_description.appid === 730) {
+  } else if (appId === 730) {
     collectionName = 'market-csgo';
-  } else if (item.asset_description.appid === 252490) {
+  } else if (appId === 252490) {
     collectionName = 'market-rust';
-  } else if (item.asset_description.appid === 753) {
+  } else if (appId === 753) {
     collectionName = 'market-steam';
   } else {
     return;
   }
   const oldItem = await db.collection(collectionName).findOne({ hash_name: item.hash_name });
   if (!oldItem) {
+    console.log(`[updateMarketItem][create] [${item.hash_name}]`);
     await db.collection(collectionName).insertOne(item);
   } else {
+    console.log(`[updateMarketItem][update] [${item.hash_name}]`);
     await db.collection(collectionName).updateOne({ hash_name: item.hash_name }, { $set: item });
   }
 }
