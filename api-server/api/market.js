@@ -27,13 +27,14 @@ router.get('/', function (req, res) {
     res.status(200).json({
       length: market.length,
       appId,
-      data: market,
-      // data: market.map(i => {
-      //   if (i.updateTime < outdatedTime || i.sell_listings < 5) {
-      //     i.sell_price = 1;
-      //   }
-      //   return i;
-      // })
+      // data: market,
+      data: market.map(i => {
+        // if (i.updateTime < outdatedTime || i.sell_listings < 5) {
+        if (i.sell_listings < 5) {
+          i.sell_price = 1;
+        }
+        return i;
+      })
     });
   });
 });
