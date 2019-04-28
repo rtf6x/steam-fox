@@ -70,12 +70,14 @@
     <div contentEditable="true">
       <table cellpadding="0" cellspacing="0" border="0">
         <tr><td>Total items:</td><td>&nbsp;&nbsp;</td><td><span class="green" id="items">?</span></td></tr>
-        <tr><td>CSGO items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="csgoCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="csgoUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="csgoOutdatedCount">?</span></td></tr>
-        <tr><td>Dota2 items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="dotaCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="dotaUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="dotaOutdatedCount">?</span></td></tr>
+        <tr><td>CSGO items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="csgoCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="csgoUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="csgoOutdatedCount">?</span></td><td><span class="cyan" id="csgoWishPriceCount">?</span></td></tr>
+        <tr><td>Dota2 items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="dotaCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="dotaUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="dotaOutdatedCount">?</span></td><td><span class="cyan" id="dotaWishPriceCount">?</span></td></tr>
         <tr><td>RUST items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="rustCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="rustUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="rustOutdatedCount">?</span></td></tr>
         <tr><td>Steam items:</td><td>&nbsp;&nbsp;</td><td><span class="blue" id="steamCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="green" id="steamUpdatedCount">?</span></td><td>&nbsp;&nbsp;</td><td><span class="red" id="steamOutdatedCount">?</span></td></tr>
         <tr><td>CSGO Last updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="csgoLastUpdated">?</span></td></tr>
+        <tr><td>CSGO Price updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="csgoWishPriceDate">?</span></td></tr>
         <tr><td>Dota2 Last updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="dotaLastUpdated">?</span></td></tr>
+        <tr><td>Dota2 Price updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="dotaWishPriceDate">?</span></td></tr>
         <tr><td>RUST Last updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="rustLastUpdated">?</span></td></tr>
         <tr><td>Steam Last updated:</td><td>&nbsp;&nbsp;</td><td colspan="5"><span class="green" id="steamLastUpdated">?</span></td></tr>
       </table>
@@ -93,11 +95,15 @@
         document.getElementById("csgoCount").innerHTML = response.csgoCount;
         document.getElementById("csgoOutdatedCount").innerHTML = response.csgoOutdatedCount;
         document.getElementById("csgoUpdatedCount").innerHTML = response.csgoUpdatedCount;
+        document.getElementById("csgoWishPriceCount").innerHTML = response.csgoWishPriceCount;
         document.getElementById("csgoLastUpdated").innerHTML = new Date(response.csgoLastUpdated).toISOString().replace('T', ' in ').substr(0, 22);
+        document.getElementById("csgoWishPriceDate").innerHTML = new Date(response.csgoWishPriceDate).toISOString().replace('T', ' in ').substr(0, 22);
         document.getElementById("dotaCount").innerHTML = response.dotaCount;
         document.getElementById("dotaOutdatedCount").innerHTML = response.dotaOutdatedCount;
         document.getElementById("dotaUpdatedCount").innerHTML = response.dotaUpdatedCount;
+        document.getElementById("dotaWishPriceCount").innerHTML = response.dotaWishPriceCount;
         document.getElementById("dotaLastUpdated").innerHTML = new Date(response.dotaLastUpdated).toISOString().replace('T', ' in ').substr(0, 22);
+        document.getElementById("dotaWishPriceDate").innerHTML = new Date(response.dotaWishPriceDate).toISOString().replace('T', ' in ').substr(0, 22);
         document.getElementById("rustCount").innerHTML = response.rustCount;
         document.getElementById("rustOutdatedCount").innerHTML = response.rustOutdatedCount;
         document.getElementById("rustUpdatedCount").innerHTML = response.rustUpdatedCount;
