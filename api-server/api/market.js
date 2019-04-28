@@ -47,13 +47,19 @@ router.get('/stats', async (req, res) => {
     db.collection('market-csgo').count({ updateTime: { $gt: outdatedTime } }),
     db.collection('market-csgo').count({ updatePriceTime: { $ne: null } }),
     db.collection('market-csgo').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
-    db.collection('market-csgo').findOne({ $query: {}, $orderby: { updatePriceTime: -1 } }),
+    db.collection('market-csgo').findOne({
+      $query: { updatePriceTime: { $ne: null } },
+      $orderby: { updatePriceTime: -1 }
+    }),
     db.collection('market-dota').count({}),
     db.collection('market-dota').count({ updateTime: { $lt: outdatedTime } }),
     db.collection('market-dota').count({ updateTime: { $gt: outdatedTime } }),
     db.collection('market-dota').count({ updatePriceTime: { $ne: null } }),
     db.collection('market-dota').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
-    db.collection('market-dota').findOne({ $query: {}, $orderby: { updatePriceTime: -1 } }),
+    db.collection('market-dota').findOne({
+      $query: { updatePriceTime: { $ne: null } },
+      $orderby: { updatePriceTime: -1 }
+    }),
     db.collection('market-rust').count({}),
     db.collection('market-rust').count({ updateTime: { $lt: outdatedTime } }),
     db.collection('market-rust').count({ updateTime: { $gt: outdatedTime } }),
@@ -74,7 +80,7 @@ router.get('/stats', async (req, res) => {
   const dotaUpdatedCount = results[8];
   const dotaWishPriceCount = results[9];
   const dotaLastUpdated = (results[10] || {}).updateTime;
-  const dotaWishPriceDate = (results[11] || {}).updateTime;
+  const dotaWishPriceDate = (results[11] || {}).updatePriceTime;
   const rustCount = results[12];
   const rustOutdatedCount = results[13];
   const rustUpdatedCount = results[14];
