@@ -155,12 +155,14 @@ async function updatePrice(appId, name) {
     }
     return;
   }
+  // Список цен последних продаж
   price = price.substr(price.indexOf('var line1'));
   price = price.substr(0, price.indexOf(';'));
   price = price.substr(price.indexOf('=') + 1);
   try {
     price = JSON.parse(price);
-    price.sort((a, b) => b[1] - a[1]);
+    // Берём самую дешёвую продажу
+    price.sort((a, b) => a[1] - b[1]);
     if (price[0][1]) {
       console.log(`Updating price for item [${appId}] [${name}]: [${price[0][1]}] [${Math.floor(price[0][1] * 100)}]`);
       await updateMarketItem({
