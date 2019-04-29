@@ -27,20 +27,20 @@ router.get('/', function (req, res) {
     res.status(200).json({
       length: market.length,
       appId,
-      // data: market,
-      data: market.map(i => {
-        // if (i.updateTime < outdatedTime || i.sell_listings < 5) {
-        if (i.sell_listings < 5) {
-          i.sell_price = 1;
-        }
-        return i;
-      })
+      data: market,
+      // data: market.map(i => {
+      //   // if (i.updateTime < outdatedTime || i.sell_listings < 5) {
+      //   // if (i.sell_listings < 5) {
+      //   //   i.sell_price = 1;
+      //   // }
+      //   return i;
+      // })
     });
   });
 });
 
 router.get('/stats', async (req, res) => {
-  const outdatedTime = Date.now() - 3 * 24 * 60 * 60 * 1000;
+  const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
   const results = await Promise.all([
     db.collection('market-csgo').count({}),
     db.collection('market-csgo').count({ updateTime: { $lt: outdatedTime } }),

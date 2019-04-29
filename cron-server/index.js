@@ -108,7 +108,7 @@ async function updateCSGOPrices() {
   // 288 проходов в день, 57600 айтемов
   return new Promise(async resolve => {
     let collectionName = 'market-csgo';
-    const outdatedTime = Date.now() - 3 * 24 * 60 * 60 * 1000;
+    const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
     await updatePrices(collectionName, outdatedTime, 1);
     console.log('[updateCSGOPrices] Done!!!');
     resolve();
@@ -119,7 +119,7 @@ async function updateDotaPrices() {
   // 288 проходов в день, 86400 айтемов
   return new Promise(async resolve => {
     let collectionName = 'market-dota';
-    const outdatedTime = Date.now() - 3 * 24 * 60 * 60 * 1000;
+    const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
     await updatePrices(collectionName, outdatedTime, 3);
     console.log('[updateDotaPrices] Done!!!');
     resolve();
@@ -147,12 +147,12 @@ async function updatePrice(appId, name) {
   if (price.indexOf('var line1') === -1) {
     // console.log('body:', price);
     console.error(`Cannot find prices for item [${appId}] [${name}]`);
-    if (price.indexOf('There is no price history available') > -1) {
+    // if (price.indexOf('There is no price history available') > -1) {
       await updateMarketItem({
         hash_name: name,
         appId,
       });
-    }
+    // }
     return;
   }
   // Список цен последних продаж
