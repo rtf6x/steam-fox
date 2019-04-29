@@ -127,7 +127,10 @@ async function updateDotaPrices() {
 }
 
 async function updatePrices(collectionName, outdatedTime, limit) {
-  const items = await db.collection(collectionName).find({ updateTime: { $lt: outdatedTime } }).limit(limit).toArray();
+  const items = await db.collection(collectionName).find({
+    updatePriceTime: null,
+    updateTime: { $lt: outdatedTime }
+  }).limit(limit).toArray();
   if (!items) return;
   for (let i = 0; i < items.length; i++) {
     await updatePrice(items[i].asset_description.appid, items[i].hash_name);
@@ -148,10 +151,10 @@ async function updatePrice(appId, name) {
     // console.log('body:', price);
     console.error(`Cannot find prices for item [${appId}] [${name}]`);
     // if (price.indexOf('There is no price history available') > -1) {
-      await updateMarketItem({
-        hash_name: name,
-        appId,
-      });
+    await updateMarketItem({
+      hash_name: name,
+      appId,
+    });
     // }
     return;
   }
