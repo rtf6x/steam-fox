@@ -17,7 +17,7 @@ MongoClient.connect(settings.db, function (err, db) {
   console.log('Mongodb connection estabilished');
   global.db = db;
 
-  updateCSGOPrices();
+  // updateCSGOPrices();
 });
 
 // Minutely cron jobs
