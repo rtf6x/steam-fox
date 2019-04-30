@@ -168,13 +168,14 @@ async function updatePrice(appId, name) {
   try {
     price = JSON.parse(price);
     // Берём самую дешёвую продажу
-    price.sort((a, b) => a[1] - b[1]);
+    // price.sort((a, b) => a[1] - b[1]);
     if (price[0][1]) {
-      console.log(`Updating price for item [${appId}] [${name}]: [${price[0][1]}] [${Math.floor(price[0][1] * 100)}]`);
+      price = price.reduce((p, c) => p + c, 0) / price.length;
+      console.log(`Updating price for item [${appId}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
       await updateMarketItem({
         hash_name: name,
         appId,
-        wish_price: Math.floor(price[0][1] * 100),
+        wish_price: Math.floor(price * 100),
         updatePriceTime: Date.now(),
       });
     } else {
