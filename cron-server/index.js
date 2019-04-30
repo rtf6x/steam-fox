@@ -172,6 +172,9 @@ async function updatePrice(appId, name) {
     if (price[0][1]) {
       price = price.reduce((p, c) => p[1] + c[1], 0) / price.length;
       console.log(`Updating price for item [${appId}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
+      if (!price) {
+        return;
+      }
       await updateMarketItem({
         hash_name: name,
         appId,
