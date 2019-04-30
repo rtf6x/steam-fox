@@ -17,7 +17,7 @@ MongoClient.connect(settings.db, function (err, db) {
   console.log('Mongodb connection estabilished');
   global.db = db;
 
-  // updateCSGOPrices();
+  updateCSGOPrices();
 });
 
 // Minutely cron jobs
@@ -109,7 +109,7 @@ async function updateCSGOPrices() {
   return new Promise(async resolve => {
     let collectionName = 'market-csgo';
     const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
-    await updatePrices(collectionName, outdatedTime, 10);
+    await updatePrices(collectionName, outdatedTime, 1);
     console.log('[updateCSGOPrices] Done!!!');
     resolve();
   });
@@ -167,10 +167,9 @@ async function updatePrice(appId, name) {
   price = price.substr(price.indexOf('=') + 1);
   try {
     price = JSON.parse(price);
-    // Берём самую дешёвую продажу
-    // price.sort((a, b) => a[1] - b[1]);
     if (price[0][1]) {
-      price = price.reduce((p, c) => p[1] + c[1], 0) / price.length;
+      // Средняя цена из всех продаж
+      price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
       console.log(`Updating price for item [${appId}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
       if (!price) {
         return;
