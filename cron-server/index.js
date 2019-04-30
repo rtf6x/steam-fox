@@ -109,7 +109,7 @@ async function updateCSGOPrices() {
   return new Promise(async resolve => {
     let collectionName = 'market-csgo';
     const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
-    await updatePrices(collectionName, outdatedTime, 10);
+    await updatePrices(collectionName, outdatedTime, 8);
     console.log('[updateCSGOPrices] Done!!!');
     resolve();
   });
@@ -120,7 +120,7 @@ async function updateDotaPrices() {
   return new Promise(async resolve => {
     let collectionName = 'market-dota';
     const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
-    await updatePrices(collectionName, outdatedTime, 10);
+    await updatePrices(collectionName, outdatedTime, 8);
     console.log('[updateDotaPrices] Done!!!');
     resolve();
   });
