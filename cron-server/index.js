@@ -146,6 +146,9 @@ async function updatePrice(appId, name) {
   }).catch(e => {
     console.error('[updatePrice] [fetch] err:', { e });
   });
+  if (!result) {
+    return;
+  }
   let price = await result.text();
   if (price.indexOf('var line1') === -1) {
     // console.log('body:', price);
