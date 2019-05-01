@@ -40,45 +40,28 @@ router.get('/', function (req, res) {
 });
 
 router.get('/stats', async (req, res) => {
-  const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
   const results = await Promise.all([
     db.collection('market-csgo').count({}),
-    db.collection('market-csgo').count({ updateTime: { $lt: outdatedTime } }),
-    db.collection('market-csgo').count({ updateTime: { $gt: outdatedTime } }),
     db.collection('market-csgo').count({ updatePriceTime: { $ne: null } }),
     db.collection('market-csgo').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
     db.collection('market-dota').count({}),
-    db.collection('market-dota').count({ updateTime: { $lt: outdatedTime } }),
-    db.collection('market-dota').count({ updateTime: { $gt: outdatedTime } }),
     db.collection('market-dota').count({ updatePriceTime: { $ne: null } }),
     db.collection('market-dota').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
     db.collection('market-rust').count({}),
-    db.collection('market-rust').count({ updateTime: { $lt: outdatedTime } }),
-    db.collection('market-rust').count({ updateTime: { $gt: outdatedTime } }),
     db.collection('market-rust').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
     db.collection('market-steam').count({}),
-    db.collection('market-steam').count({ updateTime: { $lt: outdatedTime } }),
-    db.collection('market-steam').count({ updateTime: { $gt: outdatedTime } }),
     db.collection('market-steam').findOne({ $query: {}, $orderby: { updateTime: -1 } }),
   ]);
   const csgoCount = results[0];
-  const csgoOutdatedCount = results[1];
-  const csgoUpdatedCount = results[2];
-  const csgoWishPriceCount = results[3];
-  const csgoLastUpdated = (results[4] || {}).updateTime;
-  const dotaCount = results[5];
-  const dotaOutdatedCount = results[6];
-  const dotaUpdatedCount = results[7];
-  const dotaWishPriceCount = results[8];
-  const dotaLastUpdated = (results[9] || {}).updateTime;
-  const rustCount = results[10];
-  const rustOutdatedCount = results[11];
-  const rustUpdatedCount = results[12];
-  const rustLastUpdated = (results[13] || {}).updateTime;
-  const steamCount = results[14];
-  const steamOutdatedCount = results[15];
-  const steamUpdatedCount = results[16];
-  const steamLastUpdated = (results[17] || {}).updateTime;
+  const csgoWishPriceCount = results[1];
+  const csgoLastUpdated = (results[2] || {}).updateTime;
+  const dotaCount = results[3];
+  const dotaWishPriceCount = results[4];
+  const dotaLastUpdated = (results[5] || {}).updateTime;
+  const rustCount = results[6];
+  const rustLastUpdated = (results[7] || {}).updateTime;
+  const steamCount = results[8];
+  const steamLastUpdated = (results[9] || {}).updateTime;
 
   res.status(200).json({
     count: csgoCount + dotaCount + rustCount + steamCount,
