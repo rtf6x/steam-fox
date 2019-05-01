@@ -66,22 +66,14 @@ router.get('/stats', async (req, res) => {
   res.status(200).json({
     count: csgoCount + dotaCount + rustCount + steamCount,
     csgoCount,
-    csgoOutdatedCount,
-    csgoUpdatedCount,
     csgoWishPriceCount,
     csgoLastUpdated,
     dotaCount,
-    dotaOutdatedCount,
-    dotaUpdatedCount,
     dotaWishPriceCount,
     dotaLastUpdated,
     rustCount,
-    rustOutdatedCount,
-    rustUpdatedCount,
     rustLastUpdated,
     steamCount,
-    steamOutdatedCount,
-    steamUpdatedCount,
     steamLastUpdated,
   });
 });
