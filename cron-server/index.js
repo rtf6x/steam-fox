@@ -13,7 +13,7 @@ let getMarketRunning = false;
 MongoClient.connect(settings.db, function (err, db) {
   if (err || !db) {
     console.error('Mongo connection error: ' + err.toString());
-    discord({ message: `Mongo connection error: ${err.toString()}`);
+    discord({ message: `Mongo connection error: ${err.toString()}`});
     process.exit(-1);
   }
   console.log('Mongodb connection estabilished');
@@ -36,7 +36,7 @@ cron.schedule('*/5 * * * *', async () => {
     updateDotaPrices(),
   ]).catch(e => {
     console.error('[cron][Promise error]', e);
-    discord({ message: `[cron][Promise error]: ${e.message}`);
+    discord({ message: `[cron][Promise error]: ${e.message}`});
     getMarketRunning = false;
   });
   console.log('Running minutely tasks: done.');
@@ -148,7 +148,7 @@ async function updatePrice(appId, name) {
     compress: true,
   }).catch(e => {
     console.error('[updatePrice] [fetch] err:', { e });
-    discord({ message: `[updatePrice] [fetch] err: ${e.message}`);
+    discord({ message: `[updatePrice] [fetch] err: ${e.message}`});
   });
   if (!result) {
     return;
@@ -191,7 +191,7 @@ async function updatePrice(appId, name) {
     }
   } catch (e) {
     console.error(`Error on parsing prices for item [${appId}] [${name}]`);
-    discord({ message: `Error on parsing prices for item [${appId}] [${name}]`});
+    discord({ message: `Error on parsing prices for item [${appId}] [${name}]` });
   }
 }
 
@@ -199,7 +199,7 @@ async function getCSGOMarketPage(page) {
   let url = `https://steamcommunity.com/market/search/render/?query=&appid=730&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[getCSGOMarketPage] [fetch] err:', { e });
-    discord({ message: `[getCSGOMarketPage] [fetch] err: ${e.message}`);
+    discord({ message: `[getCSGOMarketPage] [fetch] err: ${e.message}`});
   });
   const pageContents = await result.json();
   if (!pageContents) {
@@ -226,7 +226,7 @@ async function getDotaMarketPage(page) {
   let url = `https://steamcommunity.com/market/search/render/?query=&appid=570&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[getDotaMarketPage] [fetch] err:', { e });
-    discord({ message: `[getDotaMarketPage] [fetch] err: ${e.message}`});
+    discord({ message: `[getDotaMarketPage] [fetch] err: ${e.message}` });
   });
   const pageContents = await result.json();
   if (!pageContents) {
@@ -253,7 +253,7 @@ async function getRustMarketPage(page) {
   let url = `https://steamcommunity.com/market/search/render/?query=&appid=252490&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[getRustMarketPage] [fetch] err:', { e });
-    discord({ message: `[getRustMarketPage] [fetch] err: ${e.message}`});
+    discord({ message: `[getRustMarketPage] [fetch] err: ${e.message}` });
   });
   const pageContents = await result.json();
   if (!pageContents) {
@@ -280,7 +280,7 @@ async function getSteamMarketPage(page) {
   let url = `https://steamcommunity.com/market/search/render/?query=&appid=753&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[getSteamMarketPage] [fetch] err:', { e });
-    discord({ message: `[getSteamMarketPage] [fetch] err: ${e.message}`});
+    discord({ message: `[getSteamMarketPage] [fetch] err: ${e.message}` });
   });
   const pageContents = await result.json();
   if (!pageContents) {
