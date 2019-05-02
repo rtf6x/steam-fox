@@ -15,3 +15,5 @@ const handler = e => {
 global.process.on('warning', handler);
 global.process.on('uncaughtException', handler);
 global.process.on('unhandledRejection', handler);
+
+module.exports = handler;
