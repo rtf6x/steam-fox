@@ -5,6 +5,8 @@ const apiRoutes = require('./api');
 const morgan = require('morgan');
 const MongoClient = require('mongodb').MongoClient;
 
+require('./discord');
+
 MongoClient.connect(settings.db, function (err, db) {
   if (err || !db) {
     console.error('Mongo connection error: ' + err.toString());

@@ -3,6 +3,8 @@ const fetch = require('node-fetch');
 const settings = require('../api-server/settings');
 const MongoClient = require('mongodb').MongoClient;
 
+require('../api-server/discord');
+
 let currentCSGOPage = 0;
 let currentDotaPage = 0;
 let currentRustPage = 0;
