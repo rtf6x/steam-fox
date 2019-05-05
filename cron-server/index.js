@@ -173,7 +173,10 @@ async function updatePrice(appId, name) {
   try {
     price = JSON.parse(price);
     if (price[0][1]) {
-      // Средняя цена из всех продаж
+      // Средняя цена из последних 20 продаж
+      if (price.length > 20) {
+        price = price.slice(price.length - 20);
+      }
       price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
       console.log(`Updating price for item [${appId}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
       if (!price) {

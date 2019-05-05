@@ -7,7 +7,7 @@ const handler = e => {
   fetch(discordUrl, {
     method: 'POST',
     body: JSON.stringify({
-      'content': `[SteamFox] error: ${error}`
+      'content': `[SteamFox] ${error}`
     }),
     headers: { 'Content-Type': 'application/json' },
   });
