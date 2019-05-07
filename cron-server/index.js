@@ -13,7 +13,7 @@ let getMarketRunning = false;
 MongoClient.connect(settings.db, function (err, db) {
   if (err || !db) {
     console.error('Mongo connection error: ' + err.toString());
-    discord({ message: `Mongo connection error: ${err.toString()}`});
+    discord({ message: `Mongo connection error: ${err.toString()}` });
     process.exit(-1);
   }
   console.log('Mongodb connection estabilished');
@@ -36,7 +36,7 @@ cron.schedule('*/5 * * * *', async () => {
     updateDotaPrices(),
   ]).catch(e => {
     console.error('[cron][Promise error]', e);
-    discord({ message: `[cron][Promise error]: ${e.message}`});
+    discord({ message: `[cron][Promise error]: ${e.message}` });
     getMarketRunning = false;
   });
   console.log('Running minutely tasks: done.');
@@ -148,7 +148,7 @@ async function updatePrice(appId, name) {
     compress: true,
   }).catch(e => {
     console.error('[updatePrice] [fetch] err:', { e });
-    discord({ message: `[updatePrice] [fetch] err: ${e.message}`});
+    discord({ message: `[updatePrice] [fetch] err: ${e.message}` });
   });
   if (!result) {
     return;
@@ -177,6 +177,14 @@ async function updatePrice(appId, name) {
       if (price.length > 20) {
         price = price.slice(price.length - 20);
       }
+      for (let i = price; i < price.length; i++) {
+        if (i > 0 && price[i][1] > price[i - 1][1] * 5) {
+          price[i][1] = price[i - 1][1];
+        }
+        if (i > 0 && price[i][1] * 5 < price[i - 1][1]) {
+          price[i][1] = price[i - 1][1];
+        }
+      }
       price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
       console.log(`Updating price for item [${appId}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
       if (!price) {
@@ -202,7 +210,7 @@ async function getCSGOMarketPage(page) {
   let url = `https://steamcommunity.com/market/search/render/?query=&appid=730&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[getCSGOMarketPage] [fetch] err:', { e });
-    discord({ message: `[getCSGOMarketPage] [fetch] err: ${e.message}`});
+    discord({ message: `[getCSGOMarketPage] [fetch] err: ${e.message}` });
   });
   const pageContents = await result.json();
   if (!pageContents) {
