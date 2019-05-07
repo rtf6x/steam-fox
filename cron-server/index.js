@@ -133,7 +133,7 @@ async function updatePrices(collectionName, outdatedTime, limit) {
   const items = await db.collection(collectionName).find({
     updatePriceTime: null,
     updateTime: { $lt: outdatedTime }
-  }).limit(limit).toArray();
+  }).sort({ updateTime: 1 }).limit(limit).toArray();
   if (!items) return;
   for (let i = 0; i < items.length; i++) {
     await updatePrice(items[i].asset_description.appid, items[i].hash_name);
