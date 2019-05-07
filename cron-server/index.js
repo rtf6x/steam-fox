@@ -171,6 +171,7 @@ async function updatePrice(appId, name) {
   price = price.substr(0, price.indexOf(';'));
   price = price.substr(price.indexOf('=') + 1);
   try {
+    const prices = JSON.parse(price);
     price = JSON.parse(price);
     if (price[0][1]) {
       // Средняя цена из последних 20 продаж
@@ -195,6 +196,7 @@ async function updatePrice(appId, name) {
         appId,
         wish_price: Math.floor(price * 100),
         updatePriceTime: Date.now(),
+        prices,
       });
     } else {
       console.error(`Cannot find prices for item [${appId}] [${name}]`);
