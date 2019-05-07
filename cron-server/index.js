@@ -195,6 +195,7 @@ async function updatePrice(appId, name) {
         appId,
         wish_price: Math.floor(price * 100),
         updatePriceTime: Date.now(),
+        prices,
       });
     } else {
       console.error(`Cannot find prices for item [${appId}] [${name}]`);
