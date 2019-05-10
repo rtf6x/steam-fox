@@ -171,7 +171,7 @@ async function updatePrice(appId, name) {
   price = price.substr(0, price.indexOf(';'));
   price = price.substr(price.indexOf('=') + 1);
   try {
-    const prices = JSON.parse(price);
+    let prices = JSON.parse(price);
     price = JSON.parse(price);
     if (price[0][1]) {
       // Средняя цена из последних 20 продаж
