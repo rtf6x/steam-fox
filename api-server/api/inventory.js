@@ -27,7 +27,7 @@ router.get('/', async (req, res) => {
     res.status(200).json(result);
   } catch (e) {
     console.error('[SteamFox] error:', e);
-    res.status(500).send('error').end()1;
+    res.status(500).send('error').end();
   }
 });
 
