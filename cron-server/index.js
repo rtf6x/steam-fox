@@ -181,7 +181,7 @@ async function updatePrice(appId, name) {
       price = price.filter((item, k) => {
         const prevItem = k === 0 ? price[k + 1] : price[k - 1];
         if (!prevItem[1]) return true;
-        return item[1] > prevItem[1] * 3;
+        return item[1] < prevItem[1] * 3;
       });
       price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
       console.log(`Updating price for item [${appId}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
