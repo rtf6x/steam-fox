@@ -11,19 +11,24 @@ router.get('/', async (req, res) => {
   const appId = req.query.appId || '570';
   const appendix = appId === '753' ? '6' : '2';
   const url = `https://steamcommunity.com/inventory/${steamId}/${appId}/${appendix}?l=english&count=5000`;
-  let result = await fetch(url).catch(e => {
-    console.error('[fetch] err:', { e });
-  });
+  try {
+    let result = await fetch(url).catch(e => {
+      console.error('[fetch] err:', { e });
+    });
 
-  result = await result.json();
-  if (!result) {
-    console.log('[SteamFox] Hidden inventory!', steamId);
-    result = { status: 'error', message: 'inventory hidden' };
+    result = await result.json();
+    if (!result) {
+      console.log('[SteamFox] Hidden inventory!', steamId);
+      result = { status: 'error', message: 'inventory hidden' };
+    }
+    result.itemsCount = (result.assets || []).length;
+    result.appID = parseInt(appId, 10);
+    result.steamID = steamId;
+    res.status(200).json(result);
+  } catch (e) {
+    console.error('[SteamFox] error:', e);
+    res.status(500).send('error').end()1;
   }
-  result.itemsCount = (result.assets || []).length;
-  result.appID = parseInt(appId, 10);
-  result.steamID = steamId;
-  res.status(200).json(result);
 });
 
 module.exports = router;
