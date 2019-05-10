@@ -1,13 +1,13 @@
 const router = require('express').Router();
 
-router.get('/', function (req, res) {
-  const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
+router.get('/', (req, res) => {
+  // const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
   const key = req.query.key;
   if (!key || key !== 'eUaBQTwmd5NaUdKz') {
     res.status(403).json({ error: 'Unauthorized' });
     return;
   }
-  const appId = parseInt(req.query.appId) || 730;
+  const appId = parseInt(req.query.appId, 10) || 730;
   let collectionName = 'market-csgo';
   if (appId === 570) {
     collectionName = 'market-dota';
@@ -18,11 +18,11 @@ router.get('/', function (req, res) {
   if (appId === 753) {
     collectionName = 'market-steam';
   }
-  db.collection(collectionName).find().toArray(function (err, market) {
+  db.collection(collectionName).find().toArray((err, market) => {
     if (err) {
       console.error('err:', err);
       res.status(500).json({ error: err });
-      return err;
+      return;
     }
     res.status(200).json({
       length: market.length,

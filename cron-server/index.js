@@ -1,8 +1,8 @@
 const cron = require('node-cron');
 const fetch = require('node-fetch');
+const MongoClient = require('mongodb').MongoClient;
 const settings = require('../api-server/settings');
 const discord = require('../api-server/discord');
-const MongoClient = require('mongodb').MongoClient;
 
 let currentCSGOPage = 0;
 let currentDotaPage = 0;
@@ -10,9 +10,9 @@ let currentRustPage = 0;
 let currentSteamPage = 0;
 let getMarketRunning = false;
 
-MongoClient.connect(settings.db, function (err, db) {
+MongoClient.connect(settings.db, (err, db) => {
   if (err || !db) {
-    console.error('Mongo connection error: ' + err.toString());
+    console.error(`Mongo connection error: ${err.toString()}`);
     discord({ message: `Mongo connection error: ${err.toString()}` });
     process.exit(-1);
   }
@@ -22,126 +22,33 @@ MongoClient.connect(settings.db, function (err, db) {
   // updateCSGOPrices();
 });
 
-// Minutely cron jobs
-cron.schedule('*/5 * * * *', async () => {
-  if (getMarketRunning) return;
-  getMarketRunning = true;
-  console.log('Running minutely tasks');
-  await Promise.all([
-    getCSGOMarket(),
-    getDotaMarket(),
-    getRustMarket(),
-    getSteamMarket(),
-    updateCSGOPrices(),
-    updateDotaPrices(),
-  ]).catch(e => {
-    console.error('[cron][Promise error]', e);
-    discord({ message: `[cron][Promise error]: ${e.message}` });
-    getMarketRunning = false;
-  });
-  console.log('Running minutely tasks: done.');
-  getMarketRunning = false;
-});
-
-async function getCSGOMarket() {
-  // 288 проходов в день, 57600 айтемов
-  const limit = currentCSGOPage + 1;
-  return new Promise(async resolve => {
-    try {
-      for (let i = currentCSGOPage; i < limit; i++) {
-        await getCSGOMarketPage(i);
-      }
-      resolve();
-    } catch (e) {
-      console.log(e);
-      resolve();
-    }
-  });
-}
-
-async function getDotaMarket() {
-  // 288 проходов в день, 86400 айтемов
-  const limit = currentDotaPage + 1;
-  return new Promise(async resolve => {
-    try {
-      for (let i = currentDotaPage; i < limit; i++) {
-        await getDotaMarketPage(i);
-      }
-      resolve();
-    } catch (e) {
-      console.log(e);
-      resolve();
-    }
-  });
-}
-
-async function getRustMarket() {
-  // 288 проходов в день, 28800 айтемов
-  const limit = currentRustPage + 1;
-  return new Promise(async resolve => {
-    try {
-      for (let i = currentRustPage; i < limit; i++) {
-        await getRustMarketPage(i);
-      }
-      resolve();
-    } catch (e) {
-      console.log(e);
-      resolve();
-    }
-  });
-}
-
-async function getSteamMarket() {
-  // 288 проходов в день, 230400 айтемов
-  const limit = currentSteamPage + 1;
-  return new Promise(async resolve => {
-    try {
-      for (let i = currentSteamPage; i < limit; i++) {
-        await getSteamMarketPage(i);
-      }
-      resolve();
-    } catch (e) {
-      console.log(e);
-      resolve();
-    }
-  });
-}
-
-async function updateCSGOPrices() {
-  // 288 проходов в день, 57600 айтемов
-  return new Promise(async resolve => {
-    let collectionName = 'market-csgo';
-    const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
-    await updatePrices(collectionName, outdatedTime, 8);
-    console.log('[updateCSGOPrices] Done!!!');
-    resolve();
-  });
-}
-
-async function updateDotaPrices() {
-  // 288 проходов в день, 86400 айтемов
-  return new Promise(async resolve => {
-    let collectionName = 'market-dota';
-    const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
-    await updatePrices(collectionName, outdatedTime, 8);
-    console.log('[updateDotaPrices] Done!!!');
-    resolve();
-  });
-}
-
-async function updatePrices(collectionName, outdatedTime, limit) {
-  const items = await db.collection(collectionName).find({
-    updatePriceTime: null,
-    updateTime: { $lt: outdatedTime }
-  }).sort({ updateTime: 1 }).limit(limit).toArray();
-  if (!items) return;
-  for (let i = 0; i < items.length; i++) {
-    await updatePrice(items[i].asset_description.appid, items[i].hash_name);
+async function updateMarketItem(item) {
+  item.updateTime = Date.now();
+  let collectionName;
+  const appId = item.asset_description ? item.asset_description.appid : item.appId;
+  if (appId === 570) {
+    collectionName = 'market-dota';
+  } else if (appId === 730) {
+    collectionName = 'market-csgo';
+  } else if (appId === 252490) {
+    collectionName = 'market-rust';
+  } else if (appId === 753) {
+    collectionName = 'market-steam';
+  } else {
+    return;
+  }
+  const oldItem = await db.collection(collectionName).findOne({ hash_name: item.hash_name });
+  if (!oldItem) {
+    console.log(`[updateMarketItem][create] [${item.hash_name}]`);
+    await db.collection(collectionName).insertOne(item);
+  } else if (!item.asset_description) {
+    console.log(`[updateMarketItem][update] [${item.hash_name}]`);
+    await db.collection(collectionName).updateOne({ hash_name: item.hash_name }, { $set: item });
   }
 }
 
 async function updatePrice(appId, name) {
-  let url = `https://steamcommunity.com/market/listings/${appId}/${encodeURIComponent(name)}`;
+  const url = `https://steamcommunity.com/market/listings/${appId}/${encodeURIComponent(name)}`;
   const result = await fetch(url, {
     follow: 5,
     timeout: 5000,
@@ -171,7 +78,7 @@ async function updatePrice(appId, name) {
   price = price.substr(0, price.indexOf(';'));
   price = price.substr(price.indexOf('=') + 1);
   try {
-    let prices = JSON.parse(price);
+    const prices = JSON.parse(price);
     price = JSON.parse(price);
     if (price[0][1]) {
       // Средняя цена из последних 20 продаж
@@ -205,8 +112,42 @@ async function updatePrice(appId, name) {
   }
 }
 
+async function updatePrices(collectionName, outdatedTime, limit) {
+  const items = await db.collection(collectionName).find({
+    updatePriceTime: null,
+    updateTime: { $lt: outdatedTime }
+  }).sort({ updateTime: 1 }).limit(limit).toArray();
+  if (!items) return;
+  for (let i = 0; i < items.length; i++) {
+    // eslint-disable-next-line no-await-in-loop
+    await updatePrice(items[i].asset_description.appid, items[i].hash_name);
+  }
+}
+
+async function updateCSGOPrices() {
+  // 288 проходов в день, 57600 айтемов
+  return new Promise(async resolve => {
+    const collectionName = 'market-csgo';
+    const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
+    await updatePrices(collectionName, outdatedTime, 8);
+    console.log('[updateCSGOPrices] Done!!!');
+    resolve();
+  });
+}
+
+async function updateDotaPrices() {
+  // 288 проходов в день, 86400 айтемов
+  return new Promise(async resolve => {
+    const collectionName = 'market-dota';
+    const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
+    await updatePrices(collectionName, outdatedTime, 8);
+    console.log('[updateDotaPrices] Done!!!');
+    resolve();
+  });
+}
+
 async function getCSGOMarketPage(page) {
-  let url = `https://steamcommunity.com/market/search/render/?query=&appid=730&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
+  const url = `https://steamcommunity.com/market/search/render/?query=&appid=730&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[getCSGOMarketPage] [fetch] err:', { e });
     discord({ message: `[getCSGOMarketPage] [fetch] err: ${e.message}` });
@@ -233,7 +174,7 @@ async function getCSGOMarketPage(page) {
 }
 
 async function getDotaMarketPage(page) {
-  let url = `https://steamcommunity.com/market/search/render/?query=&appid=570&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
+  const url = `https://steamcommunity.com/market/search/render/?query=&appid=570&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[getDotaMarketPage] [fetch] err:', { e });
     discord({ message: `[getDotaMarketPage] [fetch] err: ${e.message}` });
@@ -260,7 +201,7 @@ async function getDotaMarketPage(page) {
 }
 
 async function getRustMarketPage(page) {
-  let url = `https://steamcommunity.com/market/search/render/?query=&appid=252490&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
+  const url = `https://steamcommunity.com/market/search/render/?query=&appid=252490&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[getRustMarketPage] [fetch] err:', { e });
     discord({ message: `[getRustMarketPage] [fetch] err: ${e.message}` });
@@ -287,7 +228,7 @@ async function getRustMarketPage(page) {
 }
 
 async function getSteamMarketPage(page) {
-  let url = `https://steamcommunity.com/market/search/render/?query=&appid=753&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
+  const url = `https://steamcommunity.com/market/search/render/?query=&appid=753&start=${100 * page}&count=100&l=english&currency=1&norender=1`;
   const result = await fetch(url).catch(e => {
     console.error('[getSteamMarketPage] [fetch] err:', { e });
     discord({ message: `[getSteamMarketPage] [fetch] err: ${e.message}` });
@@ -313,29 +254,93 @@ async function getSteamMarketPage(page) {
   }));
 }
 
-async function updateMarketItem(item) {
-  item.updateTime = Date.now();
-  let collectionName;
-  const appId = item.asset_description ? item.asset_description.appid : item.appId;
-  if (appId === 570) {
-    collectionName = 'market-dota';
-  } else if (appId === 730) {
-    collectionName = 'market-csgo';
-  } else if (appId === 252490) {
-    collectionName = 'market-rust';
-  } else if (appId === 753) {
-    collectionName = 'market-steam';
-  } else {
-    return;
-  }
-  const oldItem = await db.collection(collectionName).findOne({ hash_name: item.hash_name });
-  if (!oldItem) {
-    console.log(`[updateMarketItem][create] [${item.hash_name}]`);
-    await db.collection(collectionName).insertOne(item);
-  } else if (!item.asset_description) {
-    console.log(`[updateMarketItem][update] [${item.hash_name}]`);
-    await db.collection(collectionName).updateOne({ hash_name: item.hash_name }, { $set: item });
-  }
+async function getCSGOMarket() {
+  // 288 проходов в день, 57600 айтемов
+  const limit = currentCSGOPage + 1;
+  return new Promise(async resolve => {
+    try {
+      for (let i = currentCSGOPage; i < limit; i++) {
+        // eslint-disable-next-line no-await-in-loop
+        await getCSGOMarketPage(i);
+      }
+      resolve();
+    } catch (e) {
+      console.log(e);
+      resolve();
+    }
+  });
 }
+
+async function getDotaMarket() {
+  // 288 проходов в день, 86400 айтемов
+  const limit = currentDotaPage + 1;
+  return new Promise(async resolve => {
+    try {
+      for (let i = currentDotaPage; i < limit; i++) {
+        // eslint-disable-next-line no-await-in-loop
+        await getDotaMarketPage(i);
+      }
+      resolve();
+    } catch (e) {
+      console.log(e);
+      resolve();
+    }
+  });
+}
+
+async function getRustMarket() {
+  // 288 проходов в день, 28800 айтемов
+  const limit = currentRustPage + 1;
+  return new Promise(async resolve => {
+    try {
+      for (let i = currentRustPage; i < limit; i++) {
+        // eslint-disable-next-line no-await-in-loop
+        await getRustMarketPage(i);
+      }
+      resolve();
+    } catch (e) {
+      console.log(e);
+      resolve();
+    }
+  });
+}
+
+async function getSteamMarket() {
+  // 288 проходов в день, 230400 айтемов
+  const limit = currentSteamPage + 1;
+  return new Promise(async resolve => {
+    try {
+      for (let i = currentSteamPage; i < limit; i++) {
+        // eslint-disable-next-line no-await-in-loop
+        await getSteamMarketPage(i);
+      }
+      resolve();
+    } catch (e) {
+      console.log(e);
+      resolve();
+    }
+  });
+}
+
+// Minutely cron jobs
+cron.schedule('*/5 * * * *', async () => {
+  if (getMarketRunning) return;
+  getMarketRunning = true;
+  console.log('Running minutely tasks');
+  await Promise.all([
+    getCSGOMarket(),
+    getDotaMarket(),
+    getRustMarket(),
+    getSteamMarket(),
+    updateCSGOPrices(),
+    updateDotaPrices(),
+  ]).catch(e => {
+    console.error('[cron][Promise error]', e);
+    discord({ message: `[cron][Promise error]: ${e.message}` });
+    getMarketRunning = false;
+  });
+  console.log('Running minutely tasks: done.');
+  getMarketRunning = false;
+});
 
 console.log('Cron server started.');
