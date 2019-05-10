@@ -182,9 +182,9 @@ async function updatePrice(appId, name) {
         if (i > 0 && price[i][1] > price[i - 1][1] * 3) {
           price[i][1] = price[i - 1][1];
         }
-        if (i > 0 && price[i][1] * 3 < price[i - 1][1]) {
-          price[i][1] = price[i - 1][1];
-        }
+        // if (i > 0 && price[i][1] * 3 < price[i - 1][1]) {
+        //   price[i][1] = price[i - 1][1];
+        // }
       }
       price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
       console.log(`Updating price for item [${appId}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
