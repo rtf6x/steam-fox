@@ -18,7 +18,15 @@ router.get('/', (req, res) => {
   if (appId === 753) {
     collectionName = 'market-steam';
   }
-  db.collection(collectionName).find({}, {prices: 0}).toArray((err, market) => {
+  db.collection(collectionName).find({}, {
+    prices: 0,
+    sale_price_text: 0,
+    sell_price_text: 0,
+    updatePriceTime: 0,
+    updateTime: 0,
+    app_icon: 0,
+    app_name: 0,
+  }).toArray((err, market) => {
     if (err) {
       console.error('err:', err);
       res.status(500).json({ error: err });
