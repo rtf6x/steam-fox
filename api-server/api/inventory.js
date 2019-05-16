@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const fetch = require('node-fetch');
 
+
 router.get('/', async (req, res) => {
   const key = req.query.key;
   if (!key || key !== 'eUaBQTwmd5NaUdKz') {
