@@ -26,8 +26,8 @@ async function updateMarketItem(item) {
   }
 }
 
-async function updatePrice(appId, name) {
-  const url = `https://steamcommunity.com/market/listings/${appId}/${encodeURIComponent(name)}`;
+async function updatePrice(appid, name) {
+  const url = `https://steamcommunity.com/market/listings/${appid}/${encodeURIComponent(name)}`;
   const result = await fetch(url, {
     follow: 5,
     timeout: 5000,
@@ -42,11 +42,11 @@ async function updatePrice(appId, name) {
   let price = await result.text();
   if (price.indexOf('var line1') === -1) {
     // console.log('body:', price);
-    console.error(`Cannot find prices for item [${appId}] [${name}]`);
-    discord({ message: `Cannot find prices for item [${appId}] [${name}]` });
+    console.error(`Cannot find prices for item [${appid}] [${name}]`);
+    discord({ message: `Cannot find prices for item [${appid}] [${name}]` });
     await updateMarketItem({
       hash_name: name,
-      appId,
+      appid,
     });
     return;
   }
@@ -67,24 +67,24 @@ async function updatePrice(appId, name) {
         return item[1] < min * 2;
       });
       price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
-      console.log(`Updating price for item [${appId}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
+      console.log(`Updating price for item [${appid}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
       if (!price) {
         return;
       }
       await updateMarketItem({
         hash_name: name,
-        appId,
+        appId: appid,
         wish_price: Math.floor(price * 100),
         updatePriceTime: Date.now(),
         prices,
       });
     } else {
-      console.error(`Cannot find prices for item [${appId}] [${name}]`);
-      discord({ message: `Cannot find prices for item [${appId}] [${name}]` });
+      console.error(`Cannot find prices for item [${appid}] [${name}]`);
+      discord({ message: `Cannot find prices for item [${appid}] [${name}]` });
     }
   } catch (e) {
-    console.error(`Error on parsing prices for item [${appId}] [${name}]`);
-    discord({ message: `Error on parsing prices for item [${appId}] [${name}]` });
+    console.error(`Error on parsing prices for item [${appid}] [${name}]`);
+    discord({ message: `Error on parsing prices for item [${appid}] [${name}]` });
   }
 }
 
@@ -97,7 +97,7 @@ module.exports = async function updatePricesQueue(requestsCount) {
     // eslint-disable-next-line no-await-in-loop
     await updatePrice(items[i].appid, items[i].name);
     // eslint-disable-next-line no-await-in-loop
-    await db.collection('priceQueue').deleteOne({ name: items[i].name, appId: items[i].appid });
+    await db.collection('priceQueue').deleteOne({ name: items[i].name, appid: items[i].appid });
   }
   console.log('[priceQueue] done');
 };
