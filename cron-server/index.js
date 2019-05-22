@@ -15,8 +15,6 @@ MongoClient.connect(settings.db, (err, db) => {
   }
   console.log('Mongodb connection estabilished');
   global.db = db;
-
-  priceQueue(0);
 });
 
 // Minutely cron jobs
