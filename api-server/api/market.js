@@ -1,7 +1,7 @@
 const router = require('express').Router();
 
 router.get('/', (req, res) => {
-  // const outdatedTime = Date.now() - 24 * 60 * 60 * 1000;
+  const outdatedTime = Date.now() - 48 * 60 * 60 * 1000;
   const key = req.query.key;
   if (!key || key !== 'eUaBQTwmd5NaUdKz') {
     res.status(403).json({ error: 'Unauthorized' });
@@ -18,7 +18,7 @@ router.get('/', (req, res) => {
   if (appId === 753) {
     collectionName = 'market-steam';
   }
-  db.collection(collectionName).find({}, {
+  db.collection(collectionName).find({ updateTime: { $gt: outdatedTime } }, {
     prices: 0,
     sale_price_text: 0,
     sell_price_text: 0,
