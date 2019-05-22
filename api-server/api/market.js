@@ -47,6 +47,30 @@ router.get('/', (req, res) => {
   });
 });
 
+router.post('/', async (req, res) => {
+  if (req.body && req.body.assets && req.body.assets.length) {
+    req.body.assets = req.body.assets.filter(i => {
+      return i.appid && i.classid && i.name && i.classid !== '667924416' && i.classid !== '667933237';
+    });
+    for (let i = 0; i < req.body.assets.length; i++) {
+      const item = req.body.assets[i];
+      item.appid = parseInt(item.appid, 10);
+      console.log(`[${item.appid}][${item.classid}] ${item.name}`);
+      // eslint-disable-next-line no-await-in-loop
+      const oldItem = await db.collection('classQueue').findOne({
+        appid: item.appid,
+        classid: item.classid
+      });
+      if (!oldItem) {
+        // eslint-disable-next-line no-await-in-loop
+        await db.collection('classQueue').insertOne(item);
+      }
+    }
+  }
+
+  res.status(200).json({ status: 'success' });
+});
+
 router.get('/stats', async (req, res) => {
   const results = await Promise.all([
     db.collection('market-csgo').count({}),

@@ -1,0 +1,78 @@
+const fetch = require('node-fetch');
+const settings = require('../api-server/settings');
+const discord = require('../api-server/discord');
+
+async function classQueue(classid, appid) {
+  const url = `http://api.steampowered.com/ISteamEconomy/GetAssetClassInfo/v1/?key=${settings.steamKey}&appid=${appid}&class_count=1&classid0=${classid}&language=en`;
+  let result = await fetch(url, {
+    timeout: 5000,
+    compress: true,
+  }).catch(e => {
+    console.error('[classQueue] [fetch] err:', { e });
+    discord({ message: `[classQueue] [fetch] err: ${e.message}` });
+  });
+  result = await result.json();
+
+  let collectionName = 'market-dota';
+  if (appid === 730) {
+    collectionName = 'market-csgo';
+  } else if (appid === 252490) {
+    collectionName = 'market-rust';
+  } else if (appid === 753) {
+    collectionName = 'market-steam';
+  }
+
+  // eslint-disable-next-line no-await-in-loop
+  const oldItem = await db.collection(collectionName).findOne({
+    'asset_description.classid': classid
+  });
+
+  await db.collection('priceQueue').insertOne({ name: result.result[classid].market_hash_name, appid });
+
+  if (!oldItem && result && result.result && result.result[classid]) {
+    const item = {
+      name: result.result[classid].market_name,
+      hash_name: result.result[classid].market_hash_name,
+      sell_listings: 0,
+      sell_price: 1,
+      updateTime: Date.now(),
+      asset_description: {
+        appid: parseInt(appid, 10),
+        classid,
+        instanceid: '0',
+        currency: 0,
+        background_color: result.result[classid].background_color,
+        icon_url: result.result[classid].icon_url,
+        icon_url_large: result.result[classid].icon_url_large,
+        descriptions: result.result[classid].descriptions,
+        tradable: result.result[classid].tradable,
+        marketable: result.result[classid].marketable,
+        name: result.result[classid].name,
+        type: result.result[classid].type,
+        market_name: result.result[classid].market_name,
+        market_hash_name: result.result[classid].market_hash_name,
+        market_fee_app: parseInt(appid, 10),
+        commodity: result.result[classid].commodity,
+        market_tradable_restriction: result.result[classid].market_tradable_restriction,
+        market_marketable_restriction: result.result[classid].market_marketable_restriction,
+      },
+    };
+    await db.collection(collectionName).insertOne(item);
+  }
+  await db.collection('classQueue').deleteOne({ classid, appid });
+}
+
+module.exports = async function process() {
+  let count = 0;
+  const items = await db.collection('classQueue').find()
+    .limit(20).toArray();
+  console.log(`[classQueue] items: ${items.length}`);
+  for (let i = 0; i < items.length; i++) {
+    console.log(`[classQueue][${items[i].appid}][${items[i].classid}] ${items[i].name}`);
+    // eslint-disable-next-line no-await-in-loop
+    await classQueue(items[i].classid, items[i].appid);
+    count++;
+  }
+  console.log('[classQueue] done');
+  return count;
+};

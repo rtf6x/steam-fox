@@ -10,6 +10,7 @@
   },
   "author": "Alex Trapholov",
   "dependencies": {
+    "body-parser": "^1.19.0",
     "express": "^4.16.2",
     "mongodb": "^2.2.33",
     "morgan": "^1.9.0",

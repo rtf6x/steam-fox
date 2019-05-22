@@ -1,5 +1,6 @@
 const http = require('http');
 const express = require('express');
+const bodyParser = require('body-parser');
 const morgan = require('morgan');
 const MongoClient = require('mongodb').MongoClient;
 const settings = require('./settings');
@@ -22,6 +23,7 @@ const server = http.createServer(app);
 app.set('trust proxy', true);
 app.use(morgan('dev'));
 
+app.use(bodyParser.json());
 app.use(express.static('client'));
 
 // special api routes
