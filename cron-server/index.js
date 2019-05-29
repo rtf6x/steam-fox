@@ -7,7 +7,7 @@ const classQueue = require('./classQueue');
 
 let cronRunning = false;
 
-MongoClient.connect(settings.db, (err, db) => {
+MongoClient.connect(settings.db, { useNewUrlParser: true }, (err, db) => {
   if (err || !db) {
     console.error(`Mongo connection error: ${err.toString()}`);
     discord({ message: `Mongo connection error: ${err.toString()}` });
