@@ -7,14 +7,14 @@ const classQueue = require('./classQueue');
 
 let cronRunning = false;
 
-MongoClient.connect(settings.db, { useNewUrlParser: true }, (err, db) => {
-  if (err || !db) {
+MongoClient.connect(settings.db, { useNewUrlParser: true }, (err, client) => {
+  if (err || !client) {
     console.error(`Mongo connection error: ${err.toString()}`);
     discord({ message: `Mongo connection error: ${err.toString()}` });
     process.exit(-1);
   }
   console.log('Mongodb connection estabilished');
-  global.db = db;
+  global.db = client.db('steamfox');
 });
 
 // Minutely cron jobs
