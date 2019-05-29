@@ -1,8 +1,8 @@
 const cron = require('node-cron');
 const fetch = require('node-fetch');
 const MongoClient = require('mongodb').MongoClient;
-const settings = require('../api-server/settings');
-const discord = require('../api-server/discord');
+const settings = require('./settings');
+const discord = require('../src/discord');
 
 let cronRunning = false;
 

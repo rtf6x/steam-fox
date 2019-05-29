@@ -2,33 +2,75 @@
   "name": "steam-fox",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "start": "nodemon api-server",
-    "api": "node api-server",
+    "build": "tsc -p tsconfig.build.json",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "ts-node -r tsconfig-paths/register src/index.ts",
+    "start:dev": "concurrently --handle-input \"wait-on dist/index.js && nodemon\" \"tsc -w -p tsconfig.build.json\" ",
+    "start:debug": "nodemon --config nodemon-debug.json",
+    "prestart:prod": "rimraf dist && npm run build",
+    "start:prod": "node dist/index.js",
+    "lint": "tslint -p tsconfig.json -c tslint.json",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:e2e": "jest --config ./test/jest-e2e.json",
     "cron": "node cron-server"
   },
   "author": "Alex Trapholov",
   "dependencies": {
+    "@nestjs/common": "^6.2.4",
+    "@nestjs/core": "^6.2.4",
+    "@nestjs/microservices": "^6.2.4",
+    "@nestjs/mongoose": "^6.1.2",
+    "@nestjs/platform-express": "^6.2.4",
+    "@nestjs/websockets": "^6.2.4",
     "body-parser": "^1.19.0",
-    "express": "^4.16.2",
-    "mongodb": "^2.2.33",
-    "morgan": "^1.9.0",
-    "node-cron": "^1.2.1",
-    "node-fetch": "^2.3.0",
-    "request": "^2.83.0"
+    "express": "^4.17.1",
+    "mongodb": "^3.2.6",
+    "mongoose": "^5.5.11",
+    "morgan": "^1.9.1",
+    "node-cron": "^2.0.3",
+    "node-fetch": "^2.6.0",
+    "reflect-metadata": "^0.1.13",
+    "request": "^2.88.0",
+    "rimraf": "2.6.3",
+    "rxjs": "^6.5.2"
   },
   "devDependencies": {
-    "babel-eslint": "^10.0.1",
-    "eslint": "^5.16.0",
-    "eslint-config-airbnb": "^17.1.0",
-    "eslint-config-jest-enzyme": "^7.0.1",
-    "eslint-config-prettier": "^4.1.0",
-    "eslint-plugin-babel": "^5.3.0",
-    "eslint-plugin-import": "^2.16.0",
-    "eslint-plugin-jest": "^22.2.2",
-    "eslint-plugin-jsx-a11y": "^6.2.1",
-    "eslint-plugin-prettier": "^3.0.1",
-    "eslint-plugin-react": "^7.12.4"
+    "@nestjs/testing": "6.2.4",
+    "@types/express": "4.16.1",
+    "@types/jest": "24.0.13",
+    "@types/node": "12.0.2",
+    "@types/supertest": "2.0.7",
+    "concurrently": "^4.1.0",
+    "jest": "24.8.0",
+    "nodemon": "1.19.1",
+    "prettier": "1.17.1",
+    "supertest": "4.0.2",
+    "ts-jest": "24.0.2",
+    "ts-node": "8.2.0",
+    "tsconfig-paths": "3.8.0",
+    "tslint": "5.16.0",
+    "typescript": "3.4.5",
+    "wait-on": "^3.2.0"
+  },
+  "jest": {
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": "src",
+    "testRegex": ".spec.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": "ts-jest"
+    },
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
+    "coverageDirectory": "../coverage",
+    "testEnvironment": "node"
   }
 }

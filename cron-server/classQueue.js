@@ -1,6 +1,6 @@
 const fetch = require('node-fetch');
-const settings = require('../api-server/settings');
-const discord = require('../api-server/discord');
+const settings = require('./settings');
+const discord = require('../src/discord');
 
 async function classQueue(classid, appid) {
   const url = `http://api.steampowered.com/ISteamEconomy/GetAssetClassInfo/v1/?key=${settings.steamKey}&appid=${appid}&class_count=1&classid0=${classid}&language=en`;

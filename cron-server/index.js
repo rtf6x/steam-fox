@@ -1,7 +1,7 @@
 const cron = require('node-cron');
 const MongoClient = require('mongodb').MongoClient;
-const settings = require('../api-server/settings');
-const discord = require('../api-server/discord');
+const settings = require('./settings');
+const discord = require('../src/discord');
 const priceQueue = require('./priceQueue');
 const classQueue = require('./classQueue');
 

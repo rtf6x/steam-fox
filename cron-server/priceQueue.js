@@ -1,5 +1,5 @@
 const fetch = require('node-fetch');
-const discord = require('../api-server/discord');
+const discord = require('../src/discord');
 
 async function updateMarketItem(item) {
   item.updateTime = Date.now();
