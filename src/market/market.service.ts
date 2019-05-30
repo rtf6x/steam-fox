@@ -8,7 +8,7 @@ import { model as ClassQueue } from '../models/classQueue';
 @Injectable()
 export class MarketService {
   static async getMarket(appId): Promise<any> {
-    // const outdatedTime = Date.now() - 48 * 60 * 60 * 1000;
+    const outdatedTime = Date.now() - 48 * 60 * 60 * 1000;
     appId = parseInt(appId, 10) || 730;
     let Market = CSGOMarket;
     if (appId === 570) {
@@ -20,8 +20,7 @@ export class MarketService {
     if (appId === 753) {
       Market = SteamMarket;
     }
-    // db.collection(collectionName).find({ updateTime: { $gt: outdatedTime } }, {
-    const market = await Market.find({}, {
+    const market = await Market.find({ updateTime: { $gt: outdatedTime } }, {
       prices: 0,
       sale_price_text: 0,
       sell_price_text: 0,
