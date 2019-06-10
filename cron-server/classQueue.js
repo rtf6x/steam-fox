@@ -30,7 +30,9 @@ async function classQueue(classid, appid) {
     'asset_description.classid': classid
   });
 
-  await db.collection('priceQueue').insertOne({ name: result.result[classid].market_hash_name, appid });
+  if (result && result.result && result.result[classid]) {
+    await db.collection('priceQueue').insertOne({ name: result.result[classid].market_hash_name, appid });
+  }
 
   if (!oldItem && result && result.result && result.result[classid]) {
     const item = {
