@@ -11,7 +11,10 @@ async function classQueue(classid, appid) {
     console.error('[classQueue] [fetch] err:', { e });
     discord({ message: `[classQueue] [fetch] err: ${e.message}` });
   });
-  result = await result.json();
+  result = await result.json().catch(e => {
+    console.error('[classQueue] [json] err:', { e });
+    discord({ message: `[classQueue] [json] err: ${e.message}` });
+  });
 
   let collectionName = 'market-dota';
   if (appid === 730) {
