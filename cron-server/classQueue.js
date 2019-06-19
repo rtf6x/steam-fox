@@ -11,6 +11,9 @@ async function classQueue(classid, appid) {
     console.error('[classQueue] [fetch] err:', { e });
     discord({ message: `[classQueue] [fetch] err: ${e.message}` });
   });
+  if (!result) {
+    return;
+  }
   result = await result.json().catch(e => {
     console.error('[classQueue] [json] err:', { e });
     discord({ message: `[classQueue] [json] err: ${e.message}` });
