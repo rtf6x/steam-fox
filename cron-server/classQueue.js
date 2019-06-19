@@ -69,16 +69,18 @@ async function classQueue(classid, appid) {
 }
 
 module.exports = async function process() {
-  let count = 0;
   const items = await db.collection('classQueue').find()
     .limit(20).toArray();
   console.log(`[classQueue] items: ${items.length}`);
   for (let i = 0; i < items.length; i++) {
     console.log(`[classQueue][${items[i].appid}][${items[i].classid}] ${items[i].name}`);
     // eslint-disable-next-line no-await-in-loop
-    await classQueue(items[i].classid, items[i].appid);
-    count++;
+    try {
+      await classQueue(items[i].classid, items[i].appid);
+    } catch (e) {
+      console.error('[classQueue] catch');
+    }
   }
   console.log('[classQueue] done');
-  return count;
+  return items.length;
 };
