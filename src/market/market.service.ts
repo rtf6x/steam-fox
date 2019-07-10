@@ -83,14 +83,14 @@ export class MarketService {
     for (const asset of assets) {
       // console.log(`[${asset.appid}][${asset.classid}] ${asset.name}`);
       const item = new ClassQueue({
-        price: asset.price,
-        name: asset.name,
-        tradable: asset.tradable,
         appid: parseInt(asset.appid, 10),
         classid: asset.classid,
+        name: asset.name,
+        price: asset.price || 0,
+        tradable: true,
       });
       const oldItem = await ClassQueue.findOne({
-        appid: item.appid,
+        appid: parseInt(asset.appid, 10),
         classid: item.classid,
       });
       if (!oldItem) {
