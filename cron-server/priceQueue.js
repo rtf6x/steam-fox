@@ -18,6 +18,9 @@ async function updateMarketItem(item) {
   }
   const oldItem = await db.collection(collectionName).findOne({ hash_name: item.hash_name });
   if (!oldItem) {
+    if (!item.asset_description){
+      return;
+    }
     console.log(`[updateMarketItem][create] [${item.hash_name}]`);
     await db.collection(collectionName).insertOne(item);
   } else if (!item.asset_description) {
