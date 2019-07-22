@@ -28,7 +28,7 @@ async function classQueue(classid, appid) {
     collectionName = 'market-steam';
   }
 
-  if (result && result.result && result.result[classid]) {
+  if (result && result.result && result.result[classid] && result.result[classid].market_hash_name) {
     await db.collection('priceQueue').insertOne({ name: result.result[classid].market_hash_name, appid });
 
     // eslint-disable-next-line no-await-in-loop
