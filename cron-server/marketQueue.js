@@ -58,7 +58,7 @@ async function updatePrice(appId, name) {
   if (price.indexOf('var line1') === -1) {
     // console.log('body:', price);
     console.error(`Cannot find prices for item [${appId}] [${name}]`);
-    discord({ message: `Cannot find prices for item [${appId}] [${name}]` });
+    // discord({ message: `Cannot find prices for item [${appId}] [${name}]` });
     // if (price.indexOf('There is no price history available') > -1) {
     await updateMarketItem({
       hash_name: name,
@@ -97,7 +97,7 @@ async function updatePrice(appId, name) {
       });
     } else {
       console.error(`Cannot find prices for item [${appId}] [${name}]`);
-      discord({ message: `Cannot find prices for item [${appId}] [${name}]` });
+      // discord({ message: `Cannot find prices for item [${appId}] [${name}]` });
     }
   } catch (e) {
     console.error(`Error on parsing prices for item [${appId}] [${name}]`);
