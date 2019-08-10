@@ -62,13 +62,13 @@ async function updatePrice(appid, name) {
     price = JSON.parse(price);
     if (price[0][1]) {
       // Средняя цена из последних 20 продаж
-      if (price.length > 20) {
-        price = price.slice(price.length - 20);
+      if (price.length > 50) {
+        price = price.slice(price.length - 50);
       }
-      const min = Math.min(...price.map(i => i[1]));
-      price = price.filter((item) => {
-        return item[1] < min * 2;
-      });
+      // const min = Math.min(...price.map(i => i[1]));
+      // price = price.filter((item) => {
+      //   return item[1] < min * 2;
+      // });
       price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
       console.log(`Updating price for item [${appid}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
       if (!price) {
