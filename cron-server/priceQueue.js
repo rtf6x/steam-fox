@@ -66,14 +66,14 @@ async function updatePrice(appid, name) {
         price = price.slice(price.length - 50);
       }
       let avgPrice = price.reduce((sum, a) => sum + a[1], 0) / price.length;
-      console.log(`Avg price for item [${appid}] [${name}] (avg1): [${avgPrice}]`);
+      console.log(`Avg price for item [${appid}] [${name}] (avg0): [${avgPrice}]`);
       price = price.filter((item) => {
         return item[1] < avgPrice * 2;
       });
       avgPrice = price.reduce((sum, a) => sum + a[1], 0) / price.length;
-      console.log(`Avg price for item [${appid}] [${name}] (avg2): [${avgPrice}]`);
+      console.log(`Avg price for item [${appid}] [${name}] (avg1): [${avgPrice}]`);
       price = price.filter((item) => {
-        return item[1] > avgPrice / 2;
+        return item[1] < avgPrice * 2;
       });
       price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
       console.log(`Updating price for item [${appid}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
