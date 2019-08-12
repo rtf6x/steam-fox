@@ -7,6 +7,7 @@ const classQueue = require('./classQueue');
 const prices = require('./prices');
 
 let cronRunning = false;
+let pricesRunning = false;
 
 MongoClient.connect(settings.db, { useNewUrlParser: true }, async (err, client) => {
   if (err || !client) {
@@ -27,9 +28,18 @@ cron.schedule('*/5 * * * *', async () => {
   console.log('Running minutely tasks');
   await classQueue();
   await priceQueue();
-  await prices();
   console.log('Running minutely tasks: done.');
   cronRunning = false;
+});
+
+// Minutely cron jobs
+cron.schedule('* * * * *', async () => {
+  if (pricesRunning) return;
+  pricesRunning = true;
+  console.log('Running minutely tasks');
+  await prices();
+  console.log('Running minutely tasks: done.');
+  pricesRunning = false;
 });
 
 console.log('Cron server started.');
