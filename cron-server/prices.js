@@ -66,7 +66,7 @@ async function updatePrice(item) {
 }
 
 module.exports = async function updatePrices() {
-  const limit = 3000;
+  const limit = 500;
   const query = { wish_price: null, prices: { $exists: true } };
   const fields = {
     _id: 1,
