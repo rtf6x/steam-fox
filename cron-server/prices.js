@@ -54,7 +54,6 @@ module.exports = async function updatePrices() {
   };
   const ditems = await db.collection('market-dota').find(query, fields)
     .limit(limit).toArray();
-  console.log(`[prices] ditems: ${ditems.length}`);
   for (let i = 0; i < ditems.length; i++) {
     console.log(`[prices][${ditems[i].appId}] ${ditems[i].name}`);
     // eslint-disable-next-line no-await-in-loop
@@ -62,7 +61,6 @@ module.exports = async function updatePrices() {
   }
   const sitems = await db.collection('market-steam').find(query, fields)
     .limit(limit).toArray();
-  console.log(`[prices] sitems: ${sitems.length}`);
   for (let i = 0; i < sitems.length; i++) {
     console.log(`[prices][${sitems[i].appId}] ${sitems[i].name}`);
     // eslint-disable-next-line no-await-in-loop
@@ -70,7 +68,6 @@ module.exports = async function updatePrices() {
   }
   const csitems = await db.collection('market-csgo').find(query, fields)
     .limit(limit).toArray();
-  console.log(`[prices] csitems: ${csitems.length}`);
   for (let i = 0; i < csitems.length; i++) {
     console.log(`[prices][${csitems[i].appId}] ${csitems[i].name}`);
     // eslint-disable-next-line no-await-in-loop
@@ -78,11 +75,14 @@ module.exports = async function updatePrices() {
   }
   const ritems = await db.collection('market-rust').find(query, fields)
     .limit(limit).toArray();
-  console.log(`[prices] ritems: ${ritems.length}`);
   for (let i = 0; i < ritems.length; i++) {
     console.log(`[prices][${ritems[i].appId}] ${ritems[i].name}`);
     // eslint-disable-next-line no-await-in-loop
     await updatePrice(ritems[i]);
   }
+  console.log(`[prices] ditems: ${ditems.length}`);
+  console.log(`[prices] sitems: ${sitems.length}`);
+  console.log(`[prices] csitems: ${csitems.length}`);
+  console.log(`[prices] ritems: ${ritems.length}`);
   console.log('[prices] done');
 };
