@@ -25,8 +25,8 @@ cron.schedule('*/5 * * * *', async () => {
   if (cronRunning) return;
   cronRunning = true;
   console.log('Running minutely tasks');
-  const requests = await classQueue();
-  await priceQueue(requests);
+  await classQueue();
+  await priceQueue();
   await prices();
   console.log('Running minutely tasks: done.');
   cronRunning = false;

@@ -80,10 +80,10 @@ async function updatePrice(appid, name) {
   }
 }
 
-module.exports = async function updatePricesQueue(requestsCount) {
+module.exports = async function updatePricesQueue() {
   const items = await db.collection('priceQueue').find()
-    .limit(30 - requestsCount).toArray();
-  console.log(`[priceQueue] items: ${items.length}, ${requestsCount}`);
+    .limit(25).toArray();
+  console.log(`[priceQueue] items: ${items.length}`);
   for (let i = 0; i < items.length; i++) {
     console.log(`[priceQueue][${items[i].appid}] ${items[i].name}`);
     // eslint-disable-next-line no-await-in-loop
