@@ -19,11 +19,25 @@ async function updateMarketItem(item) {
 async function updatePrice(item) {
   let price = item.prices;
   // Средняя цена из последних 50 продаж
+
   if (price.length > 50) {
     price = price.slice(price.length - 50);
   }
-  const min = Math.min(...price.map(i => i[1]));
+  let min = Math.min(...price.map(i => i[1]));
+  let max = Math.max(...price.map(i => i[1]));
+  let avg = price.reduce((sum, a) => sum + a[1], 0) / price.length;
   console.log(`Min price for item [${item.appId}] [${item.name}]: [${min}]`);
+  console.log(`Max price for item [${item.appId}] [${item.name}]: [${max}]`);
+  console.log(`Avg price for item [${item.appId}] [${item.name}]: [${avg}]`);
+  price = price.filter((item) => {
+    return item[1] > avg / 2;
+  });
+  min = Math.min(...price.map(i => i[1]));
+  max = Math.max(...price.map(i => i[1]));
+  avg = price.reduce((sum, a) => sum + a[1], 0) / price.length;
+  console.log(`Min price for item [${item.appId}] [${item.name}]: [${min}] {2}`);
+  console.log(`Max price for item [${item.appId}] [${item.name}]: [${max}] {2}`);
+  console.log(`Avg price for item [${item.appId}] [${item.name}]: [${avg}] {2}`);
   console.log(`Prices length for item [${item.appId}] [${item.name}] (1): [${price.length}]`);
   price = price.filter((item) => {
     return item[1] < min * 2;
