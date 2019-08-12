@@ -20,9 +20,14 @@ async function updatePrice(item) {
   let price = item.prices;
   // Средняя цена из последних 50 продаж
 
-  if (price.length > 50) {
-    price = price.slice(price.length - 50);
+  if (price.length > 100) {
+    price = price.slice(price.length - 100);
   }
+  var l = price.length;
+  var low = Math.round(l * 0.1);
+  var high = l - low;
+  price = price.slice(low,high);
+
   let min = Math.min(...price.map(i => i[1]));
   let max = Math.max(...price.map(i => i[1]));
   let avg = price.reduce((sum, a) => sum + a[1], 0) / price.length;
