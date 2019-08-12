@@ -24,6 +24,9 @@ async function updateMarketItem(item) {
     console.log(`[updateMarketItem][create] [${item.hash_name}]`);
     await db.collection(collectionName).insertOne(item);
   } else if (!item.asset_description) {
+    if (oldItem.wish_price) {
+      item.sell_price = oldItem.wish_price;
+    }
     console.log(`[updateMarketItem][update] [${item.hash_name}]`);
     await db.collection(collectionName).updateOne({ hash_name: item.hash_name }, { $set: item });
   }
@@ -59,34 +62,20 @@ async function updatePrice(appid, name) {
   price = price.substr(price.indexOf('=') + 1);
   try {
     const prices = JSON.parse(price);
-    price = JSON.parse(price);
-    if (price[0][1]) {
-      // Средняя цена из последних 20 продаж
-      if (price.length > 50) {
-        price = price.slice(price.length - 50);
-      }
-      const min = Math.min(...price.map(i => i[1]));
-      price = price.filter((item) => {
-        return item[1] < min * 2;
-      });
-      price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
-      console.log(`Updating price for item [${appid}] [${name}]: [${price}] [${Math.floor(price * 100)}]`);
-      if (!price) {
-        return;
-      }
+    if (prices[0][1]) {
       await updateMarketItem({
         hash_name: name,
         appId: appid,
-        wish_price: Math.floor(price * 100),
+        wish_price: null,
         updatePriceTime: Date.now(),
         prices,
       });
     } else {
-      console.error(`Cannot find prices for item [${appid}] [${name}]`);
+      console.warn(`Cannot find prices for item [${appid}] [${name}]`);
       // discord({ message: `Cannot find prices for item [${appid}] [${name}]` });
     }
   } catch (e) {
-    console.error(`Error on parsing prices for item [${appid}] [${name}]`);
+    console.warn(`Error on parsing prices for item [${appid}] [${name}]`);
     discord({ message: `Error on parsing prices for item [${appid}] [${name}]` });
   }
 }

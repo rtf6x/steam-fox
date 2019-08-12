@@ -1,0 +1,88 @@
+async function updateMarketItem(item) {
+  item.updateTime = Date.now();
+  let collectionName;
+  if (item.appId === 570) {
+    collectionName = 'market-dota';
+  } else if (item.appId === 730) {
+    collectionName = 'market-csgo';
+  } else if (item.appId === 252490) {
+    collectionName = 'market-rust';
+  } else if (item.appId === 753) {
+    collectionName = 'market-steam';
+  } else {
+    return;
+  }
+  console.log(`[updateMarketItem][update] [${item.name}]`);
+  await db.collection(collectionName).updateOne({ name: item.name }, { $set: item });
+}
+
+async function updatePrice(item) {
+  let price = item.prices;
+  // Средняя цена из последних 50 продаж
+  if (price.length > 50) {
+    price = price.slice(price.length - 50);
+  }
+  const min = Math.min(...price.map(i => i[1]));
+  console.log(`Min price for item [${item.appId}] [${item.name}]: [${min}]`);
+  console.log(`Prices length for item [${item.appId}] [${item.name}] (1): [${price.length}]`);
+  price = price.filter((item) => {
+    return item[1] < min * 2;
+  });
+  console.log(`Prices length for item [${item.appId}] [${item.name}] (2): [${price.length}]`);
+  price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
+  price = Math.floor(price * 100);
+  console.log(`Updating price for item [${item.appId}] [${item.name}]: [${price / 100}]`);
+  if (!price) {
+    return;
+  }
+  await updateMarketItem({
+    name: item.name,
+    appId: item.appId,
+    wish_price: price,
+    updatePriceTime: Date.now(),
+  });
+}
+
+module.exports = async function updatePrices() {
+  const limit = 300;
+  const query = { wish_price: null, prices: { $exists: true } };
+  const fields = {
+    _id: 1,
+    prices: 1,
+    appId: 1,
+    name: 1,
+  };
+  const ditems = await db.collection('market-dota').find(query, fields)
+    .limit(limit).toArray();
+  console.log(`[prices] ditems: ${ditems.length}`);
+  for (let i = 0; i < ditems.length; i++) {
+    console.log(`[prices][${ditems[i].appId}] ${ditems[i].name}`);
+    // eslint-disable-next-line no-await-in-loop
+    await updatePrice(ditems[i]);
+  }
+  const sitems = await db.collection('market-steam').find(query, fields)
+    .limit(limit).toArray();
+  console.log(`[prices] sitems: ${sitems.length}`);
+  for (let i = 0; i < sitems.length; i++) {
+    console.log(`[prices][${sitems[i].appId}] ${sitems[i].name}`);
+    // eslint-disable-next-line no-await-in-loop
+    await updatePrice(sitems[i]);
+  }
+  const csitems = await db.collection('market-csgo').find(query, fields)
+    .limit(limit).toArray();
+  console.log(`[prices] csitems: ${csitems.length}`);
+  for (let i = 0; i < csitems.length; i++) {
+    console.log(`[prices][${csitems[i].appId}] ${csitems[i].name}`);
+    // eslint-disable-next-line no-await-in-loop
+    await updatePrice(csitems[i]);
+  }
+  const ritems = await db.collection('market-rust').find(query, fields)
+    .limit(limit).toArray();
+  console.log(`[prices] ritems: ${ritems.length}`);
+  for (let i = 0; i < ritems.length; i++) {
+    console.log(`[prices][${ritems[i].appId}] ${ritems[i].name}`);
+    // eslint-disable-next-line no-await-in-loop
+    await updatePrice(ritems[i]);
+  }
+  console.log('[prices] done');
+};
