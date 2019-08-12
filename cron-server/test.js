@@ -39,6 +39,6 @@ max = Math.max(...price.map(i => i[1]));
 console.log(`Max price for item [${item.appId}] [${item.name}]: [${max}] {2}`);
 console.log(`Prices length for item [${item.appId}] [${item.name}] (2): [${price.length}]`);
 price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
-price = Math.floor(price * 100);
+price = Math.round(price * 100);
 console.log(`Updating price for item [${item.appId}] [${item.name}]: [${price / 100}]`);
 
