@@ -23,6 +23,9 @@ async function updatePrice(item) {
   if (price.length > 100) {
     price = price.slice(price.length - 100);
   }
+  price.sort(function (a, b) {
+    return a[1] - b[1];
+  });
   var l = price.length;
   var low = Math.round(l * 0.1);
   var high = l - low;
@@ -63,7 +66,7 @@ async function updatePrice(item) {
 }
 
 module.exports = async function updatePrices() {
-  const limit = 300;
+  const limit = 3000;
   const query = { wish_price: null, prices: { $exists: true } };
   const fields = {
     _id: 1,
