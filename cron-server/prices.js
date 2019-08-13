@@ -22,7 +22,7 @@ async function updatePrice(item) {
   // Средняя цена из последних 50 продаж
 
   const pricesObject = {
-    avg: price.reduce((sum, a) => sum + a[1], 0) / price.length,
+    avg: Math.floor(price.reduce((sum, a) => sum + a[1], 0) / price.length * 100),
   };
   if (price.length > 100) {
     price = price.slice(price.length - 100);
