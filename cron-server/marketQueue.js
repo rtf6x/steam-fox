@@ -120,7 +120,7 @@ async function updatePrice(appId, name) {
 async function updatePricesQueue() {
   return new Promise(async resolve => {
     const items = await db.collection('priceQueue').find()
-      .limit(20).toArray();
+      .limit(10).toArray();
     if (!items) {
       resolve();
       return;
