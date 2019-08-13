@@ -59,6 +59,7 @@ async function updatePrice(item) {
     return;
   }
   await updateMarketItem({
+    _id: item._id,
     name: item.name,
     appId: item.appId,
     wish_price: price,
