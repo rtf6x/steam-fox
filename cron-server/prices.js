@@ -21,39 +21,20 @@ async function updatePrice(item) {
   let price = item.prices;
   // Средняя цена из последних 50 продаж
 
+  const pricesObject = {
+    avg: price.reduce((sum, a) => sum + a[1], 0) / price.length,
+  };
   if (price.length > 100) {
     price = price.slice(price.length - 100);
   }
   price.sort(function (a, b) {
     return a[1] - b[1];
   });
-  var l = price.length;
-  var low = Math.round(l * 0.1);
-  var high = l - low;
-  price = price.slice(low,high);
-
-  let min = Math.min(...price.map(i => i[1]));
-  let max = Math.max(...price.map(i => i[1]));
-  let avg = price.reduce((sum, a) => sum + a[1], 0) / price.length;
-  console.log(`Min price for item [${item.appId}] [${item.name}]: [${min}]`);
-  console.log(`Max price for item [${item.appId}] [${item.name}]: [${max}]`);
-  console.log(`Avg price for item [${item.appId}] [${item.name}]: [${avg}]`);
-  price = price.filter((item) => {
-    return item[1] > avg / 2;
-  });
-  min = Math.min(...price.map(i => i[1]));
-  max = Math.max(...price.map(i => i[1]));
-  avg = price.reduce((sum, a) => sum + a[1], 0) / price.length;
-  console.log(`Min price for item [${item.appId}] [${item.name}]: [${min}] {2}`);
-  console.log(`Max price for item [${item.appId}] [${item.name}]: [${max}] {2}`);
-  console.log(`Avg price for item [${item.appId}] [${item.name}]: [${avg}] {2}`);
-  console.log(`Prices length for item [${item.appId}] [${item.name}] (1): [${price.length}]`);
-  price = price.filter((item) => {
-    return item[1] < min * 2;
-  });
-  console.log(`Prices length for item [${item.appId}] [${item.name}] (2): [${price.length}]`);
-  price = price.reduce((sum, a) => sum + a[1], 0) / price.length;
-  price = Math.round(price * 100);
+  pricesObject.min = Math.floor(Math.min(...price.map(i => i[1])) * 100);
+  pricesObject.max = Math.floor(Math.max(...price.map(i => i[1])) * 100);
+  pricesObject.mean = Math.floor(price[Math.floor(price.length / 2)][1] * 100);
+  price = pricesObject.mean;
+  console.log('PRICE', pricesObject);
   console.log(`Updating price for item [${item.appId}] [${item.name}]: [${price / 100}]`);
   if (!price) {
     return;
