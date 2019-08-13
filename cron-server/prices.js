@@ -10,10 +10,11 @@ async function updateMarketItem(item) {
   } else if (item.appId === 753) {
     collectionName = 'market-steam';
   } else {
+    console.error(`No appId found for item ${item.appId} ${item.name}`);
     return;
   }
   console.log(`[updateMarketItem][update] [${item.name}]`);
-  await db.collection(collectionName).updateOne({ name: item.name }, { $set: item });
+  await db.collection(collectionName).updateOne({ _id: item._id }, { $set: item });
 }
 
 async function updatePrice(item) {
