@@ -24,21 +24,23 @@ MongoClient.connect(settings.db, { useNewUrlParser: true }, async (err, client) 
 // Minutely cron jobs
 cron.schedule('*/5 * * * *', async () => {
   if (cronRunning) return;
+  const start = Date.now();
   cronRunning = true;
-  console.log('Running minutely tasks');
+  console.log('Running queues');
   await classQueue();
   await priceQueue();
-  console.log('Running minutely tasks: done.');
+  console.log(`Queues done in ${Date.now() - start} ms.`);
   cronRunning = false;
 });
 
 // Minutely cron jobs
 cron.schedule('* * * * *', async () => {
   if (pricesRunning) return;
+  const start = Date.now();
   pricesRunning = true;
-  console.log('Running minutely tasks');
+  console.log('Running prices');
   await prices();
-  console.log('Running minutely tasks: done.');
+  console.log(`Prices done in ${Date.now() - start} ms.`);
   pricesRunning = false;
 });
 
