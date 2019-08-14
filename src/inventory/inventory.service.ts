@@ -9,6 +9,9 @@ export class InventoryService {
     let result = await fetch(url).catch(e => {
       // console.error('[fetch] err:', { e });
     });
+    if (result.status !== 200) {
+      return { error: 'requestBan' };
+    }
     const text = await result.text();
     if (text.indexOf('{') !== 0) {
       return text;
