@@ -9,15 +9,7 @@ export class InventoryService {
     let result = await fetch(url).catch(e => {
       // console.error('[fetch] err:', { e });
     });
-
-    result = await result.json();
-    if (!result) {
-      // console.log('[SteamFox] Hidden inventory!', steamId);
-      return { status: 'error', message: 'inventory hidden' };
-    }
-    result.itemsCount = (result.assets || []).length;
-    result.appID = parseInt(appId, 10);
-    result.steamID = steamId;
+    result = await result.text();
     return result;
   }
 }
