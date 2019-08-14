@@ -9,7 +9,7 @@ export class InventoryService {
     let result = await fetch(url).catch(e => {
       // console.error('[fetch] err:', { e });
     });
-    result = await result.text();
+    result = await result.json();
     return result;
   }
 }
