@@ -89,7 +89,7 @@ module.exports = async function updatePricesQueue() {
   for (let i = 0; i < items.length; i++) {
     console.log(`[priceQueue][${items[i].appid}] ${items[i].name}`);
     // eslint-disable-next-line no-await-in-loop
-    await updatePrice(items[i].appid, items[i].hash_name, items[i]._id);
+    await updatePrice(items[i].appid, items[i].name, items[i]._id);
     // eslint-disable-next-line no-await-in-loop
     await db.collection('priceQueue').deleteOne({ name: items[i].name, appid: items[i].appid });
   }
