@@ -16,7 +16,7 @@ async function updateMarketItem(item) {
   } else {
     return;
   }
-  const oldItem = await db.collection(collectionName).findOne({ _id: item._id });
+  const oldItem = await db.collection(collectionName).findOne({ name: item.name });
   if (!oldItem) {
     if (!item.asset_description){
       return;
@@ -28,11 +28,11 @@ async function updateMarketItem(item) {
       item.sell_price = oldItem.wish_price;
     }
     console.log(`[updateMarketItem][update] [${item.hash_name}]`);
-    await db.collection(collectionName).updateOne({ _id: item._id }, { $set: item });
+    await db.collection(collectionName).updateOne({ name: item.name }, { $set: item });
   }
 }
 
-async function updatePrice(appid, name, id) {
+async function updatePrice(appid, name) {
   const url = `https://steamcommunity.com/market/listings/${appid}/${encodeURIComponent(name)}`;
   const result = await fetch(url, {
     follow: 5,
@@ -51,8 +51,7 @@ async function updatePrice(appid, name, id) {
     console.error(`Cannot find prices for item [${appid}] [${name}]`);
     // discord({ message: `Cannot find prices for item [${appid}] [${name}]` });
     await updateMarketItem({
-      _id: id,
-      hash_name: name,
+      name: name,
       appid,
     });
     return;
@@ -65,7 +64,6 @@ async function updatePrice(appid, name, id) {
     const prices = JSON.parse(price);
     if (prices[0][1]) {
       await updateMarketItem({
-        _id: id,
         hash_name: name,
         appId: appid,
         wish_price: null,
@@ -89,7 +87,7 @@ module.exports = async function updatePricesQueue() {
   for (let i = 0; i < items.length; i++) {
     console.log(`[priceQueue][${items[i].appid}] ${items[i].name}`);
     // eslint-disable-next-line no-await-in-loop
-    await updatePrice(items[i].appid, items[i].name, items[i]._id);
+    await updatePrice(items[i].appid, items[i].name);
     // eslint-disable-next-line no-await-in-loop
     await db.collection('priceQueue').deleteOne({ name: items[i].name, appid: items[i].appid });
   }
