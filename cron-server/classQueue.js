@@ -32,7 +32,9 @@ async function classQueue(classid, appid) {
     await db.collection('priceQueue').insertOne({ name: result.result[classid].market_name, appid });
 
     // eslint-disable-next-line no-await-in-loop
-    const oldItem = await db.collection(collectionName).findOne({ classid });
+    const oldItem = await db.collection(collectionName).findOne({
+      $or: [{ classid }, { 'asset_description.classid': classid }]
+    });
 
     if (!oldItem) {
       const item = {
