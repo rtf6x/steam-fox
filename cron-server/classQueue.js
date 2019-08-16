@@ -29,7 +29,7 @@ async function classQueue(classid, appid) {
   }
 
   if (result && result.result && result.result[classid] && result.result[classid].market_name) {
-    await db.collection('priceQueue').insertOne({ name: result.result[classid].market_name, classid, appid });
+    await db.collection('priceQueue').insertOne({ name: result.result[classid].market_name, hash_name: result.result[classid].market_hash_name, classid, appid });
 
     // eslint-disable-next-line no-await-in-loop
     const oldItem = await db.collection(collectionName).findOne({
