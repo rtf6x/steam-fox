@@ -27,8 +27,12 @@ async function updatePrice(item) {
   if (price.length > 100) {
     price = price.slice(price.length - 100);
   }
+  const min = Math.min(...price.map(i => i[1]));
+  price = price.filter((item) => {
+    return item[1] < min * 2;
+  });
   price.sort(function (a, b) {
-    return a[1] - b[1];
+    return b[1] - a[1];
   });
   pricesObject.min = Math.floor(Math.min(...price.map(i => i[1])) * 100);
   pricesObject.max = Math.floor(Math.max(...price.map(i => i[1])) * 100);
