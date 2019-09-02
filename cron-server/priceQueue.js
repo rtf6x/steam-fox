@@ -86,7 +86,7 @@ async function updatePrice(item) {
 
 module.exports = async function updatePricesQueue() {
   const items = await db.collection('priceQueue').find()
-    .limit(25).toArray();
+    .limit(20).toArray();
   console.log(`[priceQueue] items: ${items.length}`);
   for (let i = 0; i < items.length; i++) {
     console.log(`[priceQueue][${items[i].appid}] ${items[i].hash_name}`);

@@ -22,7 +22,7 @@ MongoClient.connect(settings.db, { useNewUrlParser: true }, async (err, client) 
 });
 
 // Minutely cron jobs
-cron.schedule('*/5 * * * *', async () => {
+cron.schedule('* * * * *', async () => {
   if (cronRunning) return;
   const start = Date.now();
   cronRunning = true;

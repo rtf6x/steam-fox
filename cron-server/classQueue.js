@@ -73,7 +73,7 @@ async function classQueue(classid, appid) {
 
 module.exports = async function process() {
   const items = await db.collection('classQueue').find()
-    .limit(10).toArray();
+    .limit(20).toArray();
   console.log(`[classQueue] items: ${items.length}`);
   for (let i = 0; i < items.length; i++) {
     console.log(`[classQueue][${items[i].appid}][${items[i].classid}] ${items[i].name}`);
