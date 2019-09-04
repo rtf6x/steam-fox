@@ -19,6 +19,7 @@ async function dedupeDota() {
   const duplicates = await db.collection('market-dota').aggregate(
     { '$group': { '_id': '$hash_name', 'count': { '$sum': 1 } } },
     { '$match': { '_id': { '$ne': null }, 'count': { '$gt': 1 } } },
+    { '$project': { 'name': '$_id', '_id': 0 } }
   ).toArray();
 
   // console.log(duplicates);
@@ -32,6 +33,7 @@ async function dedupeCsgo() {
   const duplicates = await db.collection('market-csgo').aggregate(
     { '$group': { '_id': '$hash_name', 'count': { '$sum': 1 } } },
     { '$match': { '_id': { '$ne': null }, 'count': { '$gt': 1 } } },
+    { '$project': { 'name': '$_id', '_id': 0 } }
   ).toArray();
 
   // console.log(duplicates);
