@@ -1,6 +1,6 @@
 const MongoClient = require('mongodb').MongoClient;
-const settings = require('./settings');
-const discord = require('../src/discord');
+const settings = require('../settings');
+const discord = require('../../src/discord');
 
 MongoClient.connect(settings.db, { useNewUrlParser: true }, async (err, client) => {
   if (err || !client) {
