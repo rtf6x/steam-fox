@@ -38,8 +38,8 @@ async function updatePrice(item) {
   const url = `https://steamcommunity.com/market/listings/${item.appid}/${encodeURIComponent(item.hash_name)}`;
   const result = await fetch(url, {
     follow: 5,
-    timeout: 5000,
-    compress: true,
+    timeout: 25000,
+    compress: false,
   }).catch(e => {
     console.error('[updatePrice] [fetch] err:', { e });
     discord({ message: `[updatePrice] [fetch] err: ${e.message}` });
