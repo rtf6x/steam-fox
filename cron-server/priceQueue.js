@@ -45,6 +45,7 @@ async function updatePrice(item) {
     discord({ message: `[updatePrice] [fetch] err: ${e.message}` });
   });
   if (!result) {
+    console.error('[updatePrice] [fetch] no result!');
     return;
   }
   let price = await result.text();
