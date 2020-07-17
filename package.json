@@ -23,7 +23,7 @@
     "@nestjs/common": "6.11.11",
     "@nestjs/core": "6.11.11",
     "@nestjs/microservices": "6.11.11",
-    "@nestjs/mongoose": "6.4.0",
+    "@nestjs/mongoose": "7.0.2",
     "@nestjs/platform-express": "6.11.11",
     "@nestjs/websockets": "6.11.11",
     "body-parser": "1.19.0",
