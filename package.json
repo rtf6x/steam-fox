@@ -32,7 +32,7 @@
     "mongoose": "5.9.25",
     "morgan": "1.10.0",
     "node-cron": "2.0.3",
-    "node-fetch": "2.6.0",
+    "node-fetch": "2.6.1",
     "reflect-metadata": "0.1.13",
     "request": "2.88.2",
     "rimraf": "3.0.2",
